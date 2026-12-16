@@ -72,6 +72,8 @@ test('sitemap lists static pages and only real (UUID) blog posts', async () => {
   assert.ok(xml.includes(`<loc>https://artikov.dev/blogs?post=${POST_ID}</loc>`));
   assert.ok(xml.includes('<lastmod>2026-05-01</lastmod>'));
   assert.ok(!xml.includes('blog-1'));
+  // the fake backend returns the same list for /projects
+  assert.ok(xml.includes(`<loc>https://artikov.dev/projects/${POST_ID}</loc>`));
 });
 
 test('sitemap still has the static pages when the backend is asleep', async () => {

@@ -4,7 +4,7 @@ import { useMousePosition } from '@/hooks/useMousePosition';
 
 export const Spotlight = () => {
   const { x, y } = useMousePosition();
-  const background = useMotionTemplate`radial-gradient(600px circle at ${x}px ${y}px, rgba(170, 59, 255, 0.1), transparent 80%)`;
+  const background = useMotionTemplate`radial-gradient(600px circle at ${x}px ${y}px, rgba(94, 142, 203, 0.08), transparent 80%)`;
   const opacity = useTransform(() => (x.get() === 0 && y.get() === 0 ? 0 : 1));
 
   // Only render on desktop to avoid weird mobile touch behaviors

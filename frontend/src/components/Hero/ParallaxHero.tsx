@@ -7,7 +7,9 @@ import { getResume } from '@/lib/resume';
 import { useTheme } from '@/contexts/ThemeContext';
 import { buttonClassName } from '@/components/ui/Button';
 import { Link } from 'react-router-dom';
-import { Download, FileText } from 'lucide-react';
+import { ArrowRight, Download, FileText, MapPin } from 'lucide-react';
+import { EXPERIENCE, yearsOfExperience, companyCount } from '@/lib/experience';
+import { useProjects } from '@/hooks/useProjects';
 import { FluidBackground } from './FluidBackground';
 import { TextReveal } from '@/components/ui/TextReveal';
 import { Magnetic } from '@/components/ui/Magnetic';
@@ -35,6 +37,14 @@ export const ParallaxHero = () => {
   const { theme } = useTheme();
   const idle = useIdle();
   const reduceMotion = useReducedMotion();
+  const { projects } = useProjects();
+  const current = EXPERIENCE.find((item) => item.end === null);
+
+  const stats = [
+    { value: `${yearsOfExperience()}+`, label: t('stat_years') },
+    { value: String(companyCount()), label: t('stat_teams') },
+    { value: String(projects.length), label: t('stat_projects') },
+  ];
 
   // Parallax offsets as MotionValues — no React re-render on mouse move
   const xOffset = useTransform(x, (v) => (v - window.innerWidth / 2) / 40);
@@ -45,7 +55,7 @@ export const ParallaxHero = () => {
   const contentY = useSpring(useTransform(yOffset, (v) => -v * 0.5), { stiffness: 150, damping: 15, mass: 0.1 });
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-black transition-colors duration-300">
+    <div className="relative min-h-[100svh] flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-black transition-colors duration-300">
       {/* 3D WebGL Fluid Background Scene */}
       {!reduceMotion && canRunFluid && <FluidBackground />}
 
@@ -56,44 +66,37 @@ export const ParallaxHero = () => {
         </Suspense>
       )}
 
-      {/* Background Glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/20 rounded-full blur-[120px] pointer-events-none" />
+      {/* Soft accent glow behind the title */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[640px] bg-primary/15 rounded-full blur-[120px] pointer-events-none" />
 
-      {/* Grid pattern (optional, for aesthetics) */}
-      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+      {/* Faint grid, faded out towards the edges */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808010_1px,transparent_1px),linear-gradient(to_bottom,#80808010_1px,transparent_1px)] bg-[size:32px_32px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] pointer-events-none" />
 
-      {/* Test: Floating Tech Badges (can be removed if requested) */}
-      <motion.div 
-        className="absolute inset-0 pointer-events-none z-0 overflow-hidden"
+      {/* Floating tech badges — desktop only: on phones they covered the title */}
+      <motion.div
+        className="absolute inset-0 pointer-events-none z-0 overflow-hidden hidden md:block"
         style={{ x: badgesX, y: badgesY }}
+        aria-hidden="true"
       >
-        <motion.div
-          className="absolute top-1/4 left-[10%] md:left-[20%] px-4 py-2 rounded-xl dark:bg-white/5 bg-slate-900/5 border dark:border-white/10 border-slate-900/10 backdrop-blur-md text-primary font-mono text-sm md:text-base font-bold shadow-[0_0_20px_rgba(94,142,203,0.25)]"
-          animate={{ y: [0, -15, 0], rotate: [0, -5, 0] }}
-          transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        >
-          [ React ]
-        </motion.div>
-        
-        <motion.div
-          className="absolute top-[12%] right-[5%] md:top-[30%] md:right-[20%] px-4 py-2 rounded-xl dark:bg-white/5 bg-slate-900/5 border dark:border-white/10 border-slate-900/10 backdrop-blur-md text-green-600 dark:text-green-500 font-mono text-sm md:text-base font-bold shadow-[0_0_20px_rgba(34,197,94,0.2)]"
-          animate={{ y: [0, 20, 0], rotate: [0, 5, 0] }}
-          transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-        >
-          [ Node.js ]
-        </motion.div>
-
-        <motion.div
-          className="absolute bottom-1/4 left-[15%] md:left-[25%] px-4 py-2 rounded-xl dark:bg-white/5 bg-slate-900/5 border dark:border-white/10 border-slate-900/10 backdrop-blur-md text-blue-600 dark:text-blue-500 font-mono text-sm md:text-base font-bold shadow-[0_0_20px_rgba(59,130,246,0.2)]"
-          animate={{ y: [0, -10, 0], rotate: [0, 3, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        >
-          [ TypeScript ]
-        </motion.div>
+        {[
+          { label: 'React', pos: 'top-[24%] left-[16%]', delay: 0, dur: 5 },
+          { label: 'Node.js', pos: 'top-[30%] right-[15%]', delay: 1, dur: 6 },
+          { label: 'TypeScript', pos: 'bottom-[24%] left-[22%]', delay: 2, dur: 7 },
+          { label: 'PostgreSQL', pos: 'bottom-[28%] right-[20%]', delay: 1.5, dur: 6.5 },
+        ].map((badge) => (
+          <motion.div
+            key={badge.label}
+            className={`absolute ${badge.pos} px-3.5 py-1.5 rounded-lg dark:bg-white/[0.04] bg-white/70 border dark:border-white/10 border-slate-900/10 backdrop-blur-md text-primary font-mono text-sm font-semibold`}
+            animate={{ y: [0, -12, 0] }}
+            transition={{ duration: badge.dur, repeat: Infinity, ease: 'easeInOut', delay: badge.delay }}
+          >
+            {badge.label}
+          </motion.div>
+        ))}
       </motion.div>
 
-      <motion.div 
-        className="relative z-10 text-center px-4 pointer-events-none"
+      <motion.div
+        className="relative z-10 text-center px-5 pt-24 pb-16 pointer-events-none w-full max-w-4xl"
         style={{ x: contentX, y: contentY }}
       >
         {/* No opacity fade here: it would hide the title (the LCP element) — see TextReveal */}
@@ -101,67 +104,96 @@ export const ParallaxHero = () => {
           initial={{ y: 20 }}
           animate={{ y: 0 }}
           transition={{ duration: 0.8 }}
-          className="pointer-events-auto"
+          className="pointer-events-auto flex flex-col items-center"
         >
-          <h1 className="text-4xl sm:text-5xl md:text-7xl font-bold text-slate-900 dark:text-white tracking-tight mb-4 md:mb-6 leading-tight flex flex-col items-center gap-2">
+          {/* Where I am and what I'm doing now */}
+          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-background/60 backdrop-blur-md px-4 py-1.5 text-xs sm:text-sm text-text-secondary">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              {t('hero_location')}
+            </span>
+            {current && (
+              <>
+                <span className="h-3 w-px bg-border" aria-hidden="true" />
+                <span>
+                  {t(current.roleKey)} · <span className="text-foreground font-medium">{t(current.companyKey)}</span>
+                </span>
+              </>
+            )}
+          </div>
+
+          <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5 flex flex-col items-center gap-1">
             <TextReveal text={t('hero_title1')} />
-            <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover" delay={0.5} />
+            <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover pb-1" delay={0.5} />
           </h1>
-          <div className="max-w-2xl mx-auto text-base md:text-xl text-slate-600 dark:text-slate-300 mb-8 md:mb-10 font-medium h-[60px] flex items-center justify-center">
-            <Typewriter 
-              words={[
-                t('hero_subtitle'), 
-                t('hero_tw1'),
-                t('hero_tw2'),
-                t('hero_tw3')
-              ]} 
-              typingSpeed={80}
-              deletingSpeed={40}
-              delayBetweenWords={2500}
-              className="text-primary font-bold"
+
+          {/* Short rotating phrases only — the long paragraph used to be typed out over ~16s */}
+          <div className="h-7 mb-4 font-mono text-sm md:text-base text-primary font-semibold flex items-center justify-center" aria-hidden="true">
+            <span className="text-text-tertiary mr-2">&gt;</span>
+            <Typewriter
+              words={[t('hero_tw1'), t('hero_tw2'), t('hero_tw3')]}
+              typingSpeed={60}
+              deletingSpeed={30}
+              delayBetweenWords={2200}
             />
           </div>
 
-          <motion.div 
-            className="flex flex-wrap items-center justify-center gap-3 sm:gap-4"
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 1.5, duration: 0.5 }}
+          <p className="max-w-2xl mx-auto text-base md:text-lg leading-relaxed text-slate-600 dark:text-slate-300 mb-9">
+            {t('hero_lead')}
+          </p>
+
+          <motion.div
+            className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
           >
-            <Link to="/projects">
-              <Magnetic>
-                <span className={buttonClassName('solid', 'w-full sm:w-auto px-7 py-3 text-base sm:text-lg backdrop-blur-md bg-primary/90 hover:bg-primary pointer-events-auto shadow-lg shadow-primary/25 hover:shadow-primary/40 transition-all')}>
+            <Link to="/projects" className="w-full sm:w-auto rounded-xl">
+              <Magnetic className="block sm:inline-block">
+                <span className={buttonClassName('solid', 'w-full sm:w-auto h-12 px-7 text-base rounded-xl gap-2 shadow-lg shadow-primary/25 hover:shadow-primary/40 group')}>
                   {t('explore_projects')}
+                  <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
                 </span>
               </Magnetic>
             </Link>
-            
-            <Link to="/resume">
-              <Magnetic>
-                <span className={buttonClassName('outline', 'w-full sm:w-auto px-6 py-3 text-base sm:text-lg backdrop-blur-md dark:border-white/20 border-slate-900/20 text-slate-900 dark:text-white dark:hover:bg-white/10 hover:bg-slate-900/10 pointer-events-auto flex items-center justify-center gap-2')}>
-                  <FileText className="w-4 h-4 text-primary" />
+
+            <Link to="/resume" className="w-full sm:w-auto rounded-xl">
+              <Magnetic className="block sm:inline-block">
+                <span className={buttonClassName('outline', 'w-full sm:w-auto h-12 px-6 text-base rounded-xl gap-2 bg-background/50 backdrop-blur-md')}>
+                  <FileText className="w-4 h-4 text-primary" aria-hidden="true" />
                   {t('view_resume')}
                 </span>
               </Magnetic>
             </Link>
 
-            <a 
+            <a
               href={getResume(language).url}
               download={getResume(language).fileName}
-              className="w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 h-12 px-4 text-sm font-medium text-text-secondary hover:text-primary transition-colors rounded-xl group"
             >
-              <Magnetic>
-                <span className={buttonClassName('ghost', 'w-full sm:w-auto px-6 py-3 text-base sm:text-lg glass border border-primary/30 dark:border-primary/40 text-primary dark:text-primary-foreground hover:bg-primary/10 hover:border-primary transition-all duration-300 pointer-events-auto flex items-center justify-center gap-2 group')}>
-                  <Download className="w-4 h-4 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-transform" />
-                  <span>{t('download_cv')}</span>
-                  <span className="text-xs uppercase px-1.5 py-0.5 rounded bg-primary/20 text-primary font-mono font-bold">PDF</span>
-                </span>
-              </Magnetic>
+              <Download className="w-4 h-4 group-hover:translate-y-0.5 transition-transform" aria-hidden="true" />
+              {t('download_cv')}
+              <span className="text-[10px] uppercase px-1.5 py-0.5 rounded bg-primary/15 text-primary font-mono font-bold">PDF</span>
             </a>
           </motion.div>
+
+          {/* Numbers computed from the data (experience list, project list) */}
+          <motion.dl
+            className="mt-12 grid grid-cols-3 w-full max-w-lg divide-x divide-border rounded-2xl border border-border bg-background/50 backdrop-blur-md"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 1.1, duration: 0.5 }}
+          >
+            {stats.map((stat) => (
+              <div key={stat.label} className="px-3 py-4 flex flex-col items-center gap-1">
+                <dt className="sr-only">{stat.label}</dt>
+                <dd className="text-2xl md:text-3xl font-bold text-foreground tabular-nums">{stat.value}</dd>
+                <dd className="text-[11px] md:text-xs leading-tight text-text-secondary">{stat.label}</dd>
+              </div>
+            ))}
+          </motion.dl>
         </motion.div>
       </motion.div>
-
     </div>
   );
 };

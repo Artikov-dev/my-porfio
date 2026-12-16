@@ -15,18 +15,19 @@ export const Home = () => {
   const { t } = useI18n();
   return (
     <PageWrapper>
-      <main className="bg-background min-h-screen relative pb-32 overflow-x-hidden w-full">
+      <main id="main" className="bg-background min-h-screen relative overflow-x-hidden w-full">
         <SEO title={t('home_seo_title')} />
         <div id="home">
           <ParallaxHero />
         </div>
         <div className="relative z-10 bg-background">
+          {/* Most important first: who I am → what I built → where I worked → what I use */}
           <AboutSection />
-          <DevRoomSection />
+          <ProjectsPreviewSection />
+          <ExperienceSection />
           <SkillsSection />
           <GithubActivity />
-          <ExperienceSection />
-          <ProjectsPreviewSection />
+          <DevRoomSection />
           <ContactSection />
         </div>
       </main>

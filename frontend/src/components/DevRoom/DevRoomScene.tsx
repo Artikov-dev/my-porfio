@@ -3,7 +3,13 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls, Sparkles, ContactShadows } from '@react-three/drei';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
+import { configureTextBuilder } from 'troika-three-text';
 import { RoomObjects } from './RoomObjects';
+
+// drei's <Text> (troika) typesets in a web worker whose code is rebuilt with eval — the CSP
+// (no 'unsafe-eval') blocks that and the whole scene crashed in production. The main-thread
+// path does the same work without eval; there are only a handful of labels, so it's cheap.
+configureTextBuilder({ useWorker: false });
 
 export type CameraPreset = 'orbit' | 'monitor' | 'pc' | 'cat' | 'lamp' | 'cozy' | 'window';
 

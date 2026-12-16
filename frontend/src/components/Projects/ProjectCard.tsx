@@ -1,0 +1,102 @@
+import { Link } from 'react-router-dom';
+import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react';
+import { useI18n } from '@/contexts/I18nContext';
+import { cn, optimizeImage } from '@/lib/utils';
+import { projectText, trackProjectView } from '@/lib/projects';
+import type { ProjectItem } from '@/lib/mockProjects';
+
+interface ProjectCardProps {
+  project: ProjectItem;
+  featured?: boolean;
+  className?: string;
+}
+
+// The whole card opens the project page (a stretched link); the demo / code buttons sit above it
+export const ProjectCard = ({ project, featured = false, className }: ProjectCardProps) => {
+  const { t, language } = useI18n();
+  const title = projectText(project, 'title', language);
+  const description = projectText(project, 'description', language) || projectText(project, 'content', language);
+
+  return (
+    <article
+      className={cn(
+        'group relative card overflow-hidden flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_20px_40px_-20px_rgba(26,54,93,0.35)] dark:hover:shadow-[0_20px_40px_-20px_rgba(94,142,203,0.35)]',
+        featured && 'md:flex-row',
+        className
+      )}
+    >
+      <div className={cn('relative overflow-hidden bg-surface shrink-0', featured ? 'h-56 md:h-auto md:w-[55%] md:min-h-[340px]' : 'h-48')}>
+        <img
+          src={optimizeImage(project.image_url, featured ? 1200 : 800)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+        {featured && (
+          <span className="absolute left-4 top-4 rounded-full bg-background/85 backdrop-blur px-3 py-1 text-xs font-semibold text-primary border border-border">
+            {t('project_featured')}
+          </span>
+        )}
+      </div>
+
+      <div className={cn('flex flex-col flex-grow p-5 md:p-6', featured && 'md:p-8 md:justify-center')}>
+        <h3 className={cn('font-bold text-foreground mb-2.5 leading-snug', featured ? 'text-2xl md:text-3xl' : 'text-xl')}>
+          <Link
+            to={`/projects/${project.id}`}
+            onClick={() => trackProjectView(project.id)}
+            className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:rounded-2xl"
+          >
+            {title}
+          </Link>
+        </h3>
+
+        <p className={cn('text-text-secondary leading-relaxed mb-5', featured ? 'line-clamp-4 md:text-lg' : 'line-clamp-3 text-sm')}>
+          {description}
+        </p>
+
+        {project.tech_stack?.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5 mb-5">
+            {project.tech_stack.map((tech) => (
+              <li key={tech} className="px-2.5 py-1 text-xs font-medium bg-primary/10 text-primary rounded-md">
+                {tech}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="mt-auto flex flex-wrap items-center gap-2 pt-4 border-t border-border">
+          {project.live_url && (
+            <a
+              href={project.live_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackProjectView(project.id)}
+              className="relative z-10 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-primary text-white text-sm font-semibold whitespace-nowrap hover:bg-primary/90 transition-colors"
+            >
+              <ExternalLink className="w-4 h-4" aria-hidden="true" />
+              {t('view_online')}
+            </a>
+          )}
+          {project.github_url && (
+            <a
+              href={project.github_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackProjectView(project.id)}
+              className="relative z-10 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg border border-border text-foreground text-sm font-semibold whitespace-nowrap hover:bg-foreground/5 transition-colors"
+            >
+              <Code2 className="w-4 h-4" aria-hidden="true" />
+              {t('view_github')}
+            </a>
+          )}
+          <span className="ml-auto inline-flex items-center gap-1 text-sm font-semibold text-primary" aria-hidden="true">
+            {featured && <span className="hidden sm:inline whitespace-nowrap">{t('project_details')}</span>}
+            <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </span>
+        </div>
+      </div>
+    </article>
+  );
+};

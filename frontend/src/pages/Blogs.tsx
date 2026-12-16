@@ -71,12 +71,7 @@ export const Blogs = () => {
               {t('blog')}
             </h1>
             <p className="text-base sm:text-lg text-foreground/60 max-w-2xl mx-auto">
-              {language === 'uz' 
-                ? 'Dasturlash, arxitektura, yuqori unumdorlik va yangi texnologiyalar bo\'yicha amaliy maqolalar.'
-                : language === 'ru'
-                ? 'Практические статьи о веб-разработке, системной архитектуре и современных технологиях.'
-                : 'Practical engineering articles on full-stack architecture, performance, and modern web systems.'
-              }
+              {t('blog_desc')}
             </p>
           </div>
           

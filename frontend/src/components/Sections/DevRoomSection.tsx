@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, Suspense } from 'react';
 import { useInView, useReducedMotion } from 'framer-motion';
 import type { CameraPreset } from '../DevRoom/DevRoomScene';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
+import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/contexts/I18nContext';
 import { useSound } from '@/hooks/useSound';
 import { 
@@ -83,6 +84,12 @@ export const DevRoomSection: React.FC = () => {
   const stageRef = useRef<HTMLDivElement>(null);
   const isNear = useInView(stageRef, { once: true, margin: '600px 0px' }); // start downloading three.js early
   const isVisible = useInView(stageRef, { margin: '100px 0px' }); // pause rendering when off-screen
+  // Phones / small screens: the ~1MB WebGL scene only loads after a tap (battery, data, scroll jank)
+  const [autoLoad] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia('(pointer: coarse)').matches && window.innerWidth >= 768
+  );
+  const [userLoaded, setUserLoaded] = useState(false);
+  const shouldLoad = isNear && (autoLoad || userLoaded);
 
   const [rgbIndex, setRgbIndex] = useState(0);
   const [lightingMood, setLightingMood] = useState<'neon' | 'night' | 'sunset' | 'matrix'>('neon');
@@ -109,13 +116,15 @@ export const DevRoomSection: React.FC = () => {
       // every scroll key, anywhere on the page, was noisy
       if (NAVIGATION_KEYS.has(e.key) || e.ctrlKey || e.metaKey || e.altKey) return;
 
+      // Only while the room is on screen — key presses elsewhere on the page shouldn't click
+      if (!isVisible) return;
       if (soundEnabled) playMechanicalClick();
       setKeyboardFlashTrigger(Date.now());
     };
 
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, [soundEnabled, playMechanicalClick]);
+  }, [soundEnabled, playMechanicalClick, isVisible]);
 
   const cycleRgb = () => {
     if (soundEnabled) playCyberSwitch();
@@ -262,34 +271,25 @@ export const DevRoomSection: React.FC = () => {
   };
 
   return (
-    <section id="workspace" className="py-20 md:py-32 px-4 md:px-6 relative max-w-7xl mx-auto">
+    <section id="workspace" className="section max-w-7xl">
       {/* Background Ambient Glow */}
       <div 
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] md:w-[1000px] h-[550px] blur-[160px] rounded-full pointer-events-none opacity-20 transition-colors duration-700 -z-10"
         style={{ backgroundColor: lightingMood === 'matrix' ? '#22c55e' : (lightingMood === 'sunset' ? '#f59e0b' : activeRgb) }}
       />
 
-      {/* Section Header */}
-      <ScrollReveal>
-        <div className="flex flex-col items-center justify-center text-center mb-8 md:mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-medium text-sm mb-4 border border-primary/20 backdrop-blur-md">
-            <Sparkles size={16} className="animate-spin-slow" />
-            <span>{t('workspace_badge') || 'Hyper-Interactive 3D Studio'}</span>
-          </div>
-          <h2 className="text-3xl md:text-5xl font-bold text-foreground mb-4 tracking-tight">
-            {t('workspace_title') || 'Virtual Developer Workspace'}
-          </h2>
-          <p className="text-foreground/60 max-w-2xl text-base md:text-lg">
-            {t('workspace_desc') || 'Explore my 3D developer studio. Enjoy the sunset sunbeams, project 3D floating holograms, pet the sleeping cyber cat, and type on your physical keyboard to sync with the 3D setup!'}
-          </p>
-        </div>
-      </ScrollReveal>
+      <SectionHeader
+        align="center"
+        eyebrow={t('eyebrow_workspace')}
+        title={t('workspace_title')}
+        description={t('workspace_desc')}
+      />
 
       {/* 3D Canvas Stage Container */}
       <ScrollReveal delay={0.2}>
-        <div ref={stageRef} className="relative w-full h-[580px] sm:h-[660px] md:h-[760px] rounded-3xl glass border border-white/10 overflow-hidden shadow-2xl bg-gradient-to-b from-background/40 to-background/95 group">
+        <div ref={stageRef} className="relative w-full h-[540px] sm:h-[640px] md:h-[720px] rounded-3xl glass border border-border dark:border-white/10 overflow-hidden shadow-2xl bg-gradient-to-b from-background/40 to-background/95 group">
           {/* 3D Scene */}
-          {isNear ? (
+          {shouldLoad ? (
           <Suspense fallback={<SceneLoader />}>
           <DevRoomScene
             active={isVisible}
@@ -314,6 +314,20 @@ export const DevRoomSection: React.FC = () => {
             onLampClick={handleLampToggle}
           />
           </Suspense>
+          ) : !autoLoad && !userLoaded ? (
+            <div className="absolute inset-0 z-40 flex flex-col items-center justify-center gap-4 p-6 text-center bg-background bg-[radial-gradient(ellipse_at_center,rgba(94,142,203,0.18),transparent_70%)]">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-primary/15 text-primary border border-primary/30">
+                <Monitor className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <button
+                type="button"
+                onClick={() => setUserLoaded(true)}
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/30"
+              >
+                {t('workspace_load')}
+              </button>
+              <p className="max-w-xs text-xs text-text-secondary">{t('workspace_load_hint')}</p>
+            </div>
           ) : (
             <SceneLoader />
           )}
@@ -335,7 +349,7 @@ export const DevRoomSection: React.FC = () => {
           <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2.5 pointer-events-none z-20">
 
             {/* Cinematic Camera Angle Presets */}
-            <div className="flex items-center gap-1 p-1 rounded-2xl glass border border-white/10 backdrop-blur-xl shadow-lg pointer-events-auto overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1 p-1 rounded-2xl glass border border-white/10 backdrop-blur-xl shadow-lg pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
               <button
                 onClick={() => switchCamera('orbit')}
                 onMouseEnter={playHover}
@@ -530,7 +544,7 @@ export const DevRoomSection: React.FC = () => {
           {/* Bottom Interactive Screen & Objects Bar */}
           <div className="absolute bottom-4 left-4 right-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 pointer-events-none z-20">
             {/* Monitor Screen Mode Tabs */}
-            <div className="flex items-center gap-1.5 p-1 rounded-2xl glass border border-white/10 backdrop-blur-xl shadow-lg pointer-events-auto overflow-x-auto max-w-full">
+            <div className="flex items-center gap-1.5 p-1 rounded-2xl glass border border-white/10 backdrop-blur-xl shadow-lg pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
               {MONITOR_MODES.map((mode) => {
                 const IconComponent = mode.icon;
                 const isActive = monitorMode === mode.id;
@@ -556,7 +570,7 @@ export const DevRoomSection: React.FC = () => {
             </div>
 
             {/* Quick Interactive Items */}
-            <div className="flex items-center gap-2 text-xs font-medium text-foreground/80 pointer-events-auto overflow-x-auto max-w-full">
+            <div className="flex items-center gap-2 text-xs font-medium text-foreground/80 pointer-events-auto overflow-x-auto no-scrollbar max-w-full">
               <button 
                 onClick={handleCatClick}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl glass border border-white/10 backdrop-blur-md cursor-pointer hover:border-pink-400/50 transition-colors shadow-md text-pink-400 whitespace-nowrap"

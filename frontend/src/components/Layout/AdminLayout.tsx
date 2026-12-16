@@ -88,7 +88,7 @@ export const AdminLayout = () => {
           </div>
         </header>
         {/* Mobile navigation: the sidebar is hidden below md, which left phones with no way to switch pages */}
-        <nav aria-label="Admin sections" className="md:hidden flex gap-2 overflow-x-auto px-4 py-2 border-b border-border bg-background/50 backdrop-blur-xl">
+        <nav aria-label="Admin sections" className="md:hidden flex gap-2 overflow-x-auto no-scrollbar px-4 py-2 border-b border-border bg-background/50 backdrop-blur-xl">
           {navItems.map(item => {
             const isActive = location.pathname.startsWith(item.path);
             return (

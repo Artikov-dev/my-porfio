@@ -1,7 +1,7 @@
 import React, { useRef, useState, ReactNode } from 'react';
 import { motion } from 'framer-motion';
 
-export const Magnetic = ({ children }: { children: ReactNode }) => {
+export const Magnetic = ({ children, className = 'inline-block' }: { children: ReactNode; className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
@@ -24,7 +24,7 @@ export const Magnetic = ({ children }: { children: ReactNode }) => {
 
   return (
     <motion.div
-      style={{ position: 'relative', display: 'inline-block' }}
+      className={`relative ${className}`}
       ref={ref}
       onMouseMove={handleMouse}
       onMouseLeave={reset}

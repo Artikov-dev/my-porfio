@@ -1,11 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/poppins/300.css'
-import '@fontsource/poppins/400.css'
-import '@fontsource/poppins/500.css'
-import '@fontsource/poppins/600.css'
-import '@fontsource/poppins/700.css'
-import '@fontsource/poppins/800.css'
+// Manrope: variable weight, full Cyrillic + Latin Extended (Poppins had no Cyrillic, so RU text fell back to a system font)
+import '@fontsource-variable/manrope'
 import '@/styles/index.css'
 import App from './App.tsx'
 import { I18nProvider } from '@/contexts/I18nContext'

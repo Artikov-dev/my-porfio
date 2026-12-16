@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -14,8 +14,18 @@ interface SEOProps {
 
 export const SEO = ({ title, description, keywords, ogImage }: SEOProps) => {
   const { language } = useI18n();
-  const { pathname } = useLocation();
-  const canonicalUrl = `https://artikov.dev${pathname === '/' ? '/' : pathname}`;
+
+  // index.html ships static tags (data-rh) for crawlers that don't run JS. react-helmet-async v3
+  // doesn't replace them, so every page had two canonicals (one pointing at "/") and duplicate
+  // description / og:* tags. Once React renders its own, drop the static copies.
+  useEffect(() => {
+    document.head.querySelectorAll('[data-rh="true"]').forEach((el) => el.remove());
+  }, []);
+  const { pathname, search } = useLocation();
+  const pageUrl = `https://artikov.dev${pathname === '/' ? '/' : pathname}`;
+  // Each language version has its own URL (?lang=xx), so search engines can index all three
+  const hasLangParam = new URLSearchParams(search).has('lang');
+  const canonicalUrl = hasLangParam ? `${pageUrl}?lang=${language}` : pageUrl;
 
   const { data: seoSettings } = useQuery({
     queryKey: ['seoSettings'],
@@ -42,6 +52,10 @@ export const SEO = ({ title, description, keywords, ogImage }: SEOProps) => {
       <meta name="description" content={finalDescription} />
       <meta name="keywords" content={finalKeywords} />
       <link rel="canonical" href={canonicalUrl} />
+      {(['en', 'uz', 'ru'] as const).map((lang) => (
+        <link key={lang} rel="alternate" hrefLang={lang} href={`${pageUrl}?lang=${lang}`} />
+      ))}
+      <link rel="alternate" hrefLang="x-default" href={pageUrl} />
       <meta property="og:url" content={canonicalUrl} />
       
       {/* Open Graph / Facebook */}

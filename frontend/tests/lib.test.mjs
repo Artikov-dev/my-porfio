@@ -38,3 +38,10 @@ test('every language has a CV file that actually exists in /public', () => {
   }
   assert.deepEqual(getResume('de'), getResume('en'));
 });
+
+test('yearsOfExperience counts whole years from the first role', async () => {
+  const { yearsOfExperience, companyCount } = await import('../src/lib/experience.ts');
+  assert.equal(yearsOfExperience(new Date(2026, 11, 16)), 2); // first role: 2024-11
+  assert.equal(yearsOfExperience(new Date(2025, 0, 1)), 1); // never shows 0
+  assert.equal(companyCount(), 5);
+});

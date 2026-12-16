@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { BlogItem } from '@/lib/mockBlogs';
 import { optimizeImage } from '@/lib/utils';
+import { Markdown } from '@/components/ui/Markdown';
 
 interface BlogModalProps {
   blog: BlogItem | null;
@@ -85,118 +86,6 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
     } catch {
       toast.error(url);
     }
-  };
-
-  // Helper to parse simple markdown to rich JSX elements
-  const renderContent = (rawText: string) => {
-    const lines = rawText.split('\n');
-    const elements: React.ReactNode[] = [];
-    let inCodeBlock = false;
-    let codeLanguage = '';
-    let codeLines: string[] = [];
-
-    lines.forEach((line, index) => {
-      if (line.startsWith('```')) {
-        if (!inCodeBlock) {
-          inCodeBlock = true;
-          codeLanguage = line.replace('```', '').trim() || 'code';
-          codeLines = [];
-        } else {
-          inCodeBlock = false;
-          elements.push(
-            <div key={`code-${index}`} className="my-6 rounded-2xl overflow-hidden border border-border/80 bg-[#151312] shadow-xl font-mono text-sm">
-              <div className="flex items-center justify-between px-4 py-2.5 bg-[#1e1c1a] border-b border-border text-xs text-foreground/60">
-                <span className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-red-500/80 inline-block"></span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/80 inline-block"></span>
-                  <span className="w-2.5 h-2.5 rounded-full bg-green-500/80 inline-block"></span>
-                  <span className="ml-2 font-semibold text-foreground/80 uppercase">{codeLanguage}</span>
-                </span>
-                <span className="text-foreground/40 text-[11px]">snippet</span>
-              </div>
-              <pre className="p-4 md:p-5 overflow-x-auto text-primary leading-relaxed font-mono">
-                <code>{codeLines.join('\n')}</code>
-              </pre>
-            </div>
-          );
-        }
-        return;
-      }
-
-      if (inCodeBlock) {
-        codeLines.push(line);
-        return;
-      }
-
-      // Headings
-      if (line.startsWith('### ')) {
-        elements.push(
-          <h3 key={`h3-${index}`} className="text-xl md:text-2xl font-bold text-foreground mt-8 mb-4 flex items-center gap-2">
-            <span className="w-1.5 h-6 bg-primary rounded-full inline-block"></span>
-            {line.replace('### ', '')}
-          </h3>
-        );
-        return;
-      }
-
-      if (line.startsWith('## ')) {
-        elements.push(
-          <h2 key={`h2-${index}`} className="text-2xl md:text-3xl font-extrabold text-foreground mt-10 mb-4">
-            {line.replace('## ', '')}
-          </h2>
-        );
-        return;
-      }
-
-      // Bullet points
-      if (line.startsWith('- ')) {
-        elements.push(
-          <li key={`li-${index}`} className="ml-5 list-disc text-foreground/85 my-2 leading-relaxed">
-            {renderInlineCode(line.replace('- ', ''))}
-          </li>
-        );
-        return;
-      }
-
-      // Numbered items
-      if (/^\d+\.\s/.test(line)) {
-        elements.push(
-          <div key={`num-${index}`} className="flex items-start gap-3 my-2 text-foreground/85 leading-relaxed">
-            <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center mt-0.5">
-              {line.match(/^\d+/)?.[0]}
-            </span>
-            <p className="flex-1">{renderInlineCode(line.replace(/^\d+\.\s*/, ''))}</p>
-          </div>
-        );
-        return;
-      }
-
-      // Normal paragraph (ignore empty lines)
-      if (line.trim().length > 0) {
-        elements.push(
-          <p key={`p-${index}`} className="text-foreground/80 leading-relaxed my-4 text-base md:text-lg">
-            {renderInlineCode(line)}
-          </p>
-        );
-      }
-    });
-
-    return elements;
-  };
-
-  // Helper for inline `code` highlights
-  const renderInlineCode = (text: string) => {
-    const parts = text.split(/(`[^`]+`)/g);
-    return parts.map((part, i) => {
-      if (part.startsWith('`') && part.endsWith('`')) {
-        return (
-          <code key={i} className="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-mono text-sm font-semibold border border-primary/20">
-            {part.slice(1, -1)}
-          </code>
-        );
-      }
-      return part;
-    });
   };
 
   return (
@@ -323,7 +212,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
 
               {/* Rendered Body Content */}
               <div className="article-body">
-                {renderContent(content)}
+                <Markdown text={content} />
               </div>
 
               {/* Bottom Action Footer */}

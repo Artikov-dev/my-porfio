@@ -95,7 +95,7 @@ export const MusicPlayer = () => {
 
   return (
     <div
-      className="fixed bottom-24 left-4 md:bottom-24 md:left-6 z-[90] flex items-end"
+      className="relative flex flex-col items-center"
       onMouseEnter={() => {
         setShowControls(true);
         preload();
@@ -137,10 +137,10 @@ export const MusicPlayer = () => {
       
       <div 
         className={`
-          flex flex-col items-center bg-white/80 dark:bg-slate-900/80 backdrop-blur-md 
-          border border-slate-200 dark:border-slate-800 rounded-full p-2 shadow-lg 
+          absolute bottom-full mb-3 flex flex-col items-center bg-background/90 backdrop-blur-md 
+          border border-border rounded-full p-1.5 shadow-lg 
           transition-all duration-300 origin-bottom
-          ${controlsVisible ? 'scale-100 opacity-100 mb-4 pointer-events-auto' : 'scale-75 opacity-0 mb-0 pointer-events-none'}
+          ${controlsVisible ? 'scale-100 opacity-100 pointer-events-auto' : 'scale-75 opacity-0 pointer-events-none'}
         `}
       >
         <button 
@@ -170,10 +170,10 @@ export const MusicPlayer = () => {
         aria-pressed={isPlaying}
         aria-busy={busy}
         className={`
-          relative flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-full 
-          shadow-lg backdrop-blur-md border border-slate-200 dark:border-slate-800
+          relative flex items-center justify-center w-11 h-11 lg:w-12 lg:h-12 rounded-full 
+          shadow-lg backdrop-blur-md border border-border
           transition-all duration-300 z-10
-          ${isPlaying ? 'bg-primary text-white animate-pulse' : busy ? 'bg-primary/60 text-white animate-pulse' : 'bg-white/80 dark:bg-slate-900/80 text-primary hover:bg-primary/10'}
+          ${isPlaying ? 'bg-primary text-white' : busy ? 'bg-primary/60 text-white animate-pulse' : 'bg-background/80 text-primary hover:bg-primary/10'}
         `}
       >
         <Music size={18} className={isPlaying ? 'animate-spin-slow' : ''} />

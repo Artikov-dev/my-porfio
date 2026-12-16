@@ -1,4 +1,37 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useRef, useSyncExternalStore } from 'react';
+
+// Interface sounds (hover / click) are opt-in: unexpected noise on a portfolio annoys most
+// visitors. The choice is remembered and shared by every component through this tiny store.
+const STORAGE_KEY = 'ui-sounds';
+const readSetting = () => {
+  try {
+    return localStorage.getItem(STORAGE_KEY) === 'on';
+  } catch {
+    return false;
+  }
+};
+let uiSoundsOn = typeof window !== 'undefined' ? readSetting() : false;
+const listeners = new Set<() => void>();
+
+export const setUiSounds = (on: boolean) => {
+  uiSoundsOn = on;
+  try {
+    localStorage.setItem(STORAGE_KEY, on ? 'on' : 'off');
+  } catch {
+    // storage blocked — lasts for this page view
+  }
+  listeners.forEach((notify) => notify());
+};
+
+export const useUiSounds = () =>
+  useSyncExternalStore(
+    (notify) => {
+      listeners.add(notify);
+      return () => listeners.delete(notify);
+    },
+    () => uiSoundsOn,
+    () => false
+  );
 
 export const useSound = () => {
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -12,6 +45,7 @@ export const useSound = () => {
   };
 
   const playClick = useCallback(() => {
+    if (!uiSoundsOn) return;
     try {
       const ctx = initAudio();
       if (!ctx) return;
@@ -36,6 +70,7 @@ export const useSound = () => {
   }, []);
 
   const playHover = useCallback(() => {
+    if (!uiSoundsOn) return;
     try {
       const ctx = initAudio();
       if (!ctx) return;

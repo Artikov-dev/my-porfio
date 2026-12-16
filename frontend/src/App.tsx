@@ -25,6 +25,7 @@ const MatrixRain = React.lazy(() => import('@/components/Terminal/MatrixRain').t
 // Lazy loaded Pages
 const Home = React.lazy(() => import('@/pages/Home').then(m => ({ default: m.Home })));
 const Projects = React.lazy(() => import('@/pages/Projects').then(m => ({ default: m.Projects })));
+const ProjectDetail = React.lazy(() => import('@/pages/ProjectDetail').then(m => ({ default: m.ProjectDetail })));
 const Blogs = React.lazy(() => import('@/pages/Blogs').then(m => ({ default: m.Blogs })));
 const ResumeViewer = React.lazy(() => import('@/pages/ResumeViewer').then(m => ({ default: m.ResumeViewer })));
 const NotFound = React.lazy(() => import('@/pages/NotFound').then(m => ({ default: m.NotFound })));
@@ -80,7 +81,6 @@ function App() {
     <div className="min-h-screen bg-background relative selection:bg-primary selection:text-white flex flex-col overflow-x-hidden w-full">
       <ScrollToTop />
       {!hidePublicUI && <FloatingNav />}
-      {!hidePublicUI && <LiveStatus />}
       {idle && (
         <Suspense fallback={null}>
           {!hidePublicUI && <LiveChat />}
@@ -89,7 +89,13 @@ function App() {
         </Suspense>
       )}
       {!hidePublicUI && <Spotlight />}
-      {!hidePublicUI && <MusicPlayer />}
+      {!hidePublicUI && (
+        // Bottom-left dock: music + "N viewing now" in one place (they used to float separately)
+        <div className="fixed z-[90] bottom-24 left-4 md:bottom-6 md:left-6 lg:left-8 flex items-center gap-2">
+          <MusicPlayer />
+          <LiveStatus />
+        </div>
+      )}
       {/* MobileFAB removed: it overlapped the bottom nav on phones and the LiveChat button on
           tablets, and duplicated both (same icon as LiveChat, same target as the nav's Mail item). */}
       
@@ -102,6 +108,7 @@ function App() {
               <Route path="/" element={<Home />} />
               <Route path="/resume" element={<ResumeViewer />} />
               <Route path="/projects" element={<Projects />} />
+              <Route path="/projects/:id" element={<ProjectDetail />} />
               <Route path="/blogs" element={<Blogs />} />
               
               {/* Catch-all 404 Route */}

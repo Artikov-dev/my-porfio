@@ -1,180 +1,97 @@
-import React from 'react';
-import { api } from '@/lib/api';
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useI18n } from '@/contexts/I18nContext';
-import { buttonClassName } from '@/components/ui/Button';
-import { Code2, ExternalLink } from 'lucide-react';
-import { motion, useMotionValue, useSpring, useTransform } from 'framer-motion';
 import { PageWrapper } from '@/components/Layout/PageWrapper';
-
-const TiltCard = ({ children, className }: { children: React.ReactNode, className?: string }) => {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-
-  const mouseXSpring = useSpring(x, { stiffness: 300, damping: 30 });
-  const mouseYSpring = useSpring(y, { stiffness: 300, damping: 30 });
-
-  const rotateX = useTransform(mouseYSpring, [-0.5, 0.5], ["15deg", "-15deg"]);
-  const rotateY = useTransform(mouseXSpring, [-0.5, 0.5], ["-15deg", "15deg"]);
-  
-  // Custom glow background position
-  const background = useTransform(
-    [mouseXSpring, mouseYSpring],
-    ([mouseX, mouseY]) => {
-      const xp = (mouseX as number + 0.5) * 100;
-      const yp = (mouseY as number + 0.5) * 100;
-      return `radial-gradient(800px circle at ${xp}% ${yp}%, rgba(34,197,94,0.15), transparent 40%)`;
-    }
-  );
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const width = rect.width;
-    const height = rect.height;
-    
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
-    
-    const xPct = mouseX / width - 0.5;
-    const yPct = mouseY / height - 0.5;
-    
-    x.set(xPct);
-    y.set(yPct);
-  };
-  
-  const handleMouseLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{ rotateY, rotateX, transformStyle: "preserve-3d" }}
-      className={`relative group perspective-[1000px] ${className}`}
-    >
-      <motion.div 
-        className="absolute inset-0 z-20 pointer-events-none rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-        style={{ background }}
-      />
-      <div className="h-full" style={{ transform: "translateZ(30px)" }}>
-        {children}
-      </div>
-    </motion.div>
-  );
-};
-
-
 import { SEO } from '@/components/SEO/SEO';
-
+import { ProjectCard } from '@/components/Projects/ProjectCard';
 import { useProjects } from '@/hooks/useProjects';
-import { optimizeImage } from '@/lib/utils';
+import { cn } from '@/lib/utils';
 
 export const Projects = () => {
-  const { t, language } = useI18n();
-  const { projects: displayProjects, isLoading } = useProjects();
+  const { t } = useI18n();
+  const { projects, isLoading } = useProjects();
+  // The active filter lives in the URL (?stack=React) so a filtered list can be shared
+  const [searchParams, setSearchParams] = useSearchParams();
+  const active = searchParams.get('stack');
 
-  const trackProjectView = (id: string) => {
-    // Prevent duplicate counting in same session
-    if (sessionStorage.getItem(`viewed_proj_${id}`)) return;
-    sessionStorage.setItem(`viewed_proj_${id}`, 'true');
-    api.post(`/projects/${id}/view`).catch(() => {});
-  };
+  // Technologies ordered by how many projects use them
+  const stacks = useMemo(() => {
+    const counts = new Map<string, number>();
+    projects.forEach((p) => p.tech_stack?.forEach((tech) => counts.set(tech, (counts.get(tech) ?? 0) + 1)));
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [projects]);
+
+  const visible = active ? projects.filter((p) => p.tech_stack?.includes(active)) : projects;
+
+  const select = (tech: string | null) => setSearchParams(tech ? { stack: tech } : {}, { replace: true });
+
+  const chip = (selected: boolean) =>
+    cn(
+      'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-medium transition-colors',
+      selected
+        ? 'bg-primary text-white border-primary'
+        : 'border-border text-text-secondary hover:text-foreground hover:border-foreground/30'
+    );
 
   return (
     <PageWrapper>
-      <div className="min-h-screen bg-background pt-24 md:pt-32 px-4 md:px-6">
-      <SEO title={t('projects')} />
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-3xl md:text-4xl font-bold text-foreground dark:text-white mb-8 md:mb-10">{t('projects')}</h1>
-        
-        {isLoading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[1, 2, 3, 4, 5, 6].map(i => (
-              <div key={i} className="glass rounded-2xl flex flex-col overflow-hidden border border-border h-[500px]">
-                <Skeleton className="h-48 w-full rounded-none" />
-                <div className="p-6 flex flex-col flex-grow">
-                  <Skeleton className="h-8 w-3/4 mb-4" />
-                  <div className="space-y-2 mb-6">
-                    <Skeleton className="h-4 w-full" />
+      <SEO title={t('projects')} description={t('projects_page_desc')} />
+      <div className="min-h-screen pt-28 md:pt-36 pb-16 px-5 md:px-8">
+        <div className="max-w-6xl mx-auto">
+          <header className="mb-8 md:mb-10">
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary mb-3">
+              <span className="h-px w-6 bg-primary/60" aria-hidden="true" />
+              {t('eyebrow_projects')}
+            </span>
+            <h1 className="text-4xl md:text-5xl font-extrabold text-foreground mb-3">{t('projects')}</h1>
+            <p className="text-base md:text-lg text-text-secondary max-w-2xl">{t('projects_page_desc')}</p>
+          </header>
+
+          {stacks.length > 1 && (
+            <div className="no-scrollbar -mx-5 px-5 md:mx-0 md:px-0 mb-8 flex gap-2 overflow-x-auto md:flex-wrap" role="group" aria-label={t('project_stack')}>
+              <button type="button" onClick={() => select(null)} aria-pressed={!active} className={chip(!active)}>
+                {t('project_all')}
+                <span className="text-xs opacity-70 tabular-nums">{projects.length}</span>
+              </button>
+              {stacks.map(([tech, count]) => (
+                <button
+                  key={tech}
+                  type="button"
+                  onClick={() => select(active === tech ? null : tech)}
+                  aria-pressed={active === tech}
+                  className={cn(chip(active === tech), 'shrink-0')}
+                >
+                  {tech}
+                  <span className="text-xs opacity-70 tabular-nums">{count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {[1, 2, 3, 4, 5, 6].map((i) => (
+                <div key={i} className="card overflow-hidden h-[420px]">
+                  <Skeleton className="h-48 w-full rounded-none" />
+                  <div className="p-6 space-y-3">
+                    <Skeleton className="h-6 w-3/4" />
                     <Skeleton className="h-4 w-full" />
                     <Skeleton className="h-4 w-2/3" />
                   </div>
-                  <div className="flex gap-2 mb-6">
-                    <Skeleton className="h-6 w-16 rounded-full" />
-                    <Skeleton className="h-6 w-20 rounded-full" />
-                    <Skeleton className="h-6 w-14 rounded-full" />
-                  </div>
-                  <div className="flex flex-col sm:flex-row gap-3 mt-auto pt-4 border-t border-border">
-                    <Skeleton className="h-10 flex-1 rounded-md" />
-                    <Skeleton className="h-10 flex-1 rounded-md" />
-                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
-            {displayProjects.map((project: any) => (
-              <TiltCard key={project.id} className="h-full">
-                <div className="glass rounded-2xl flex flex-col overflow-hidden group/card border border-border hover:border-primary/50 transition-all duration-300 h-full bg-background/50 backdrop-blur-xl shadow-2xl">
-                  {/* Image Container */}
-                <div className="relative h-48 w-full overflow-hidden">
-                  <div className="absolute inset-0 bg-black/20 group-hover/card:bg-transparent transition-colors z-10" />
-                  <div 
-                    className="absolute inset-0 bg-cover bg-center group-hover/card:scale-110 transition-transform duration-700" 
-                    style={{ backgroundImage: `url(${optimizeImage(project.image_url, 800)})` }}
-                  />
-                </div>
-                
-                {/* Content Container */}
-                <div className="p-6 flex flex-col flex-grow">
-                  <h3 className="text-2xl font-bold text-foreground dark:text-white mb-3">
-                    {project.title[language] || project.title.en}
-                  </h3>
-                  
-                  <p className="text-foreground/70 line-clamp-3 mb-6 flex-grow">
-                    {project.description?.[language] || project.description?.en || project.content?.[language]}
-                  </p>
-
-                  {/* Tech Stack Tags */}
-                  {project.tech_stack && project.tech_stack.length > 0 && (
-                    <div className="flex flex-wrap gap-2 mb-6">
-                      {project.tech_stack.map((tech: string, i: number) => (
-                        <span key={i} className="px-3 py-1 text-xs font-medium bg-primary/10 text-primary rounded-full">
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                  
-                  {/* Action Buttons */}
-                  <div className="flex flex-col sm:flex-row items-center gap-3 pt-4 border-t border-border mt-auto">
-                    {project.live_url && (
-                      <a href={project.live_url} target="_blank" rel="noopener noreferrer" className="flex-1 w-full" onClick={() => trackProjectView(project.id)}>
-                        <span className={buttonClassName('solid', 'w-full flex items-center justify-center gap-2')}>
-                          <ExternalLink size={16} />
-                          {t('view_online')}
-                        </span>
-                      </a>
-                    )}
-                    {project.github_url && (
-                      <a href={project.github_url} target="_blank" rel="noopener noreferrer" className="flex-1 w-full" onClick={() => trackProjectView(project.id)}>
-                        <span className={buttonClassName('outline', 'w-full flex items-center justify-center gap-2')}>
-                          <Code2 size={16} />
-                          {t('view_github')}
-                        </span>
-                      </a>
-                    )}
-                  </div>
-                </div>
-                </div>
-              </TiltCard>
-            ))}
-          </div>
-        )}
-      </div>
+              ))}
+            </div>
+          ) : visible.length === 0 ? (
+            <p className="py-20 text-center text-text-secondary">{t('projects_empty')}</p>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+              {visible.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          )}
+        </div>
       </div>
     </PageWrapper>
   );

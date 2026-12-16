@@ -54,3 +54,14 @@ export const formatPeriod = (item: ExperienceItem, language: string, presentLabe
   item.end === undefined
     ? formatDate(item.start, language)
     : `${formatDate(item.start, language)} – ${item.end === null ? presentLabel : formatDate(item.end, language)}`;
+
+// Whole years since the first role started — shown in the hero stats, so it never goes stale
+export const yearsOfExperience = (now: Date = new Date()) => {
+  const first = EXPERIENCE.map((item) => item.start).sort()[0];
+  const [year, month = 1] = first.split('-').map(Number);
+  const months = (now.getFullYear() - year) * 12 + (now.getMonth() + 1 - month);
+  return Math.max(1, Math.floor(months / 12));
+};
+
+// Distinct employers (one company can appear more than once)
+export const companyCount = () => new Set(EXPERIENCE.map((item) => item.companyKey)).size;

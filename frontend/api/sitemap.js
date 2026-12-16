@@ -1,6 +1,6 @@
 import { API_URL, SITE_URL, UUID_PATTERN, escapeXml, fetchJson } from './_shared.js';
 
-// /sitemap.xml is rewritten here (vercel.json) so that blog posts are listed too.
+// /sitemap.xml is rewritten here (vercel.json) so that blog posts and project pages are listed too.
 // If the backend is asleep, the static pages are still returned.
 
 const STATIC_PAGES = [
@@ -11,8 +11,13 @@ const STATIC_PAGES = [
 ];
 
 export const buildSitemap = async (fetchImpl = fetch) => {
-  const body = await fetchJson(`${API_URL}/blogs`, 3500, fetchImpl);
-  const posts = Array.isArray(body?.data) ? body.data.filter((p) => UUID_PATTERN.test(String(p.id))) : [];
+  const [blogBody, projectBody] = await Promise.all([
+    fetchJson(`${API_URL}/blogs`, 3500, fetchImpl),
+    fetchJson(`${API_URL}/projects`, 3500, fetchImpl),
+  ]);
+  const realItems = (body) => (Array.isArray(body?.data) ? body.data.filter((p) => UUID_PATTERN.test(String(p.id))) : []);
+  const posts = realItems(blogBody);
+  const projects = realItems(projectBody);
 
   const urls = [
     ...STATIC_PAGES.map((p) => ({ loc: `${SITE_URL}${p.path}`, ...p })),
@@ -21,6 +26,12 @@ export const buildSitemap = async (fetchImpl = fetch) => {
       lastmod: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : undefined,
       changefreq: 'monthly',
       priority: '0.6',
+    })),
+    ...projects.map((p) => ({
+      loc: `${SITE_URL}/projects/${p.id}`,
+      lastmod: p.created_at ? new Date(p.created_at).toISOString().slice(0, 10) : undefined,
+      changefreq: 'monthly',
+      priority: '0.7',
     })),
   ];
 

@@ -65,6 +65,10 @@
       "destination": "/index.html"
     },
     {
+      "source": "/projects/:id",
+      "destination": "/index.html"
+    },
+    {
       "source": "/blogs",
       "destination": "/index.html"
     },
