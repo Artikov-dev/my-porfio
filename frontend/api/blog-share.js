@@ -1,46 +1,15 @@
-import { API_URL, SITE_URL, UUID_PATTERN, escapeHtml, fetchJson } from './_shared.js';
+import { API_URL, LANGS, SITE_URL, UUID_PATTERN, fetchJson, fetchShell, injectMeta, pick, summarize } from './_shared.js';
 
 // /blogs?post=<id> is rewritten here (vercel.json). The site is a client-rendered SPA, so link
 // previews (Telegram, LinkedIn, X…) only ever saw the home page's title and image. This serves
 // the same app shell with the post's own title / description / image in the meta tags; the
 // React app then loads exactly as before.
 
-const LANGS = ['en', 'uz', 'ru'];
-
-const pick = (localized, lang) =>
-  (localized && (localized[lang] || localized.en || Object.values(localized)[0])) || '';
-
-// First ~160 characters of the Markdown body as plain text
-export const summarize = (markdown) =>
-  String(markdown || '')
-    .replace(/```[\s\S]*?```/g, ' ')
-    .replace(/[#*_`>\-[\]()]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 160);
-
-const setMeta = (html, attr, key, value) => {
-  const pattern = new RegExp(`(<meta[^>]*${attr}="${key}"[^>]*content=")[^"]*(")`, 'i');
-  return html.replace(pattern, `$1${escapeHtml(value)}$2`);
-};
-
-export const injectMeta = (html, { title, description, image, url }) => {
-  let out = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeHtml(title)}</title>`);
-  out = out.replace(/(<link[^>]*rel="canonical"[^>]*href=")[^"]*(")/i, `$1${escapeHtml(url)}$2`);
-  out = setMeta(out, 'name', 'description', description);
-  for (const prefix of ['og', 'twitter']) {
-    out = setMeta(out, 'property', `${prefix}:title`, title);
-    out = setMeta(out, 'property', `${prefix}:description`, description);
-    out = setMeta(out, 'property', `${prefix}:image`, image);
-    out = setMeta(out, 'property', `${prefix}:url`, url);
-  }
-  out = setMeta(out, 'property', 'og:type', 'article');
-  return out;
-};
+// Helpers live in _shared.js (also used by project-share); re-exported for the tests
+export { injectMeta, summarize };
 
 export const buildPage = async ({ host, postId, lang, fetchImpl = fetch }) => {
-  const shellRes = await fetchImpl(`https://${host}/index.html`);
-  const shell = await shellRes.text();
+  const shell = await fetchShell(host, fetchImpl);
 
   if (!UUID_PATTERN.test(postId || '')) return shell; // built-in sample posts aren't in the API
 

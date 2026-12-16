@@ -43,7 +43,7 @@ export const ProjectDetail = () => {
   if (!project) {
     return (
       <PageWrapper>
-        <SEO title={t('project_not_found')} />
+        <SEO title={t('project_not_found')} noindex />
         <div className="min-h-[70vh] pt-36 px-5 max-w-5xl mx-auto flex flex-col items-start gap-6">
           {back}
           <h1 className="text-3xl md:text-4xl font-bold text-foreground">{t('project_not_found')}</h1>
@@ -59,7 +59,7 @@ export const ProjectDetail = () => {
 
   return (
     <PageWrapper>
-      <SEO title={title} description={description} ogImage={optimizeImage(project.image_url, 1200)} />
+      <SEO title={title} description={description} ogImage={optimizeImage(project.image_url, 1200)} ogImageAlt={title} />
       <article className="min-h-screen pt-28 md:pt-36 pb-16 px-5 md:px-8">
         <div className="max-w-5xl mx-auto">
           <div className="mb-8">{back}</div>

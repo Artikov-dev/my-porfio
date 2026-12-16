@@ -35,10 +35,18 @@ export const buildSitemap = async (fetchImpl = fetch) => {
     })),
   ];
 
+  // Every page exists in three languages (?lang=en|uz|ru) — list them so search engines index all
+  const withLang = (loc, lang) => `${loc}${loc.includes('?') ? '&' : '?'}lang=${lang}`;
+  const alternates = (loc) => [
+    ...['en', 'uz', 'ru'].map((lang) => `    <xhtml:link rel="alternate" hreflang="${lang}" href="${escapeXml(withLang(loc, lang))}" />`),
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(loc)}" />`,
+  ];
+
   const entries = urls
     .map((u) => [
       '  <url>',
       `    <loc>${escapeXml(u.loc)}</loc>`,
+      ...alternates(u.loc),
       u.lastmod ? `    <lastmod>${u.lastmod}</lastmod>` : null,
       `    <changefreq>${u.changefreq}</changefreq>`,
       `    <priority>${u.priority}</priority>`,
@@ -46,7 +54,7 @@ export const buildSitemap = async (fetchImpl = fetch) => {
     ].filter(Boolean).join('\n'))
     .join('\n');
 
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${entries}\n</urlset>\n`;
 };
 
 export default async function handler(req, res) {

@@ -1,6 +1,15 @@
 {
   "headers": [
     {
+      "source": "/(admin|admin/.*|aadminsecret)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {
@@ -63,6 +72,16 @@
     {
       "source": "/projects",
       "destination": "/index.html"
+    },
+    {
+      "source": "/projects/:id",
+      "missing": [
+        {
+          "type": "query",
+          "key": "np"
+        }
+      ],
+      "destination": "/api/project-share?id=:id"
     },
     {
       "source": "/projects/:id",

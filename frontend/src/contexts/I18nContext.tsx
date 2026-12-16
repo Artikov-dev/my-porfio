@@ -75,7 +75,13 @@ const translations = {
     exp4_desc: 'Worked in the Education Quality Control Department, monitoring academic processes, preparing analytical reports, and contributing to improvements in internal educational systems through data analysis and quality assurance activities.',
     exp5_role: 'Frontend Developer Intern',
     exp5_comp: 'Anorbank',
-    exp5_desc: 'Started an internship as a Frontend Developer, participating in the development of the bank\'s digital products and improving user interfaces.',
+    exp5_desc: 'Completed a Frontend Developer internship, taking part in the development of the bank\'s digital products and improving user interfaces.',
+    exp6_role: 'Teacher',
+    exp6_comp: 'ALTIORA ACADEMY',
+    exp6_desc: 'Teaching students at ALTIORA ACADEMY.',
+    exp7_role: 'Teacher',
+    exp7_comp: 'AL BERUNIY Linguistics (ABIS School)',
+    exp7_desc: 'Teaching students at AL BERUNIY Linguistics ABIS School.',
     
     // Contact
     get_in_touch: 'Get In Touch',
@@ -284,7 +290,13 @@ const translations = {
     exp4_desc: 'Ta\'lim sifatini nazorat qilish bo\'limida ishladim, akademik jarayonlarni monitoring qildim, tahliliy hisobotlar tayyorladim hamda ma\'lumotlarni tahlil qilish va sifat kafolati faoliyati orqali ichki ta\'lim tizimlarini takomillashtirishga hissa qo\'shdim.',
     exp5_role: 'Frontend Dasturchi (Stajyor)',
     exp5_comp: 'Anorbank',
-    exp5_desc: 'Frontend dasturchi sifatida stajirovkaga qabul qilindim va bankning raqamli mahsulotlarini rivojlantirish hamda foydalanuvchi interfeyslarini yaxshilashda ishtirok etmoqdaman.',
+    exp5_desc: 'Frontend dasturchi sifatida stajirovka o\'tadim, bankning raqamli mahsulotlarini rivojlantirish hamda foydalanuvchi interfeyslarini yaxshilashda ishtirok etdim.',
+    exp6_role: 'Ustoz',
+    exp6_comp: 'ALTIORA ACADEMY',
+    exp6_desc: 'ALTIORA ACADEMY\'da o\'quvchilarga dars beraman.',
+    exp7_role: 'Ustoz',
+    exp7_comp: 'AL BERUNIY Linguistics (ABIS School)',
+    exp7_desc: 'AL BERUNIY Linguistics ABIS School\'da o\'quvchilarga dars beraman.',
     
     // Contact
     get_in_touch: 'Bog\'lanish',
@@ -493,7 +505,13 @@ const translations = {
     exp4_desc: 'Работал в отделе контроля качества образования, контролируя академические процессы, подготавливая аналитические отчеты и внося вклад в улучшение внутренних образовательных систем посредством анализа данных и мероприятий по обеспечению качества.',
     exp5_role: 'Frontend-разработчик (Стажер)',
     exp5_comp: 'Anorbank',
-    exp5_desc: 'Начал стажировку в качестве frontend-разработчика, принимая участие в разработке цифровых продуктов банка и улучшении пользовательских интерфейсов.',
+    exp5_desc: 'Прошёл стажировку в качестве frontend-разработчика, участвовал в разработке цифровых продуктов банка и улучшении пользовательских интерфейсов.',
+    exp6_role: 'Преподаватель',
+    exp6_comp: 'ALTIORA ACADEMY',
+    exp6_desc: 'Преподаю в ALTIORA ACADEMY.',
+    exp7_role: 'Преподаватель',
+    exp7_comp: 'AL BERUNIY Linguistics (ABIS School)',
+    exp7_desc: 'Преподаю в AL BERUNIY Linguistics ABIS School.',
     
     // Contact
     get_in_touch: 'Связаться',

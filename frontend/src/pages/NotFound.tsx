@@ -11,7 +11,7 @@ export const NotFound = () => {
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center px-5 pt-24 pb-12 relative overflow-hidden">
-      <SEO title={t('nf_title')} />
+      <SEO title={t('nf_title')} noindex />
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[560px] h-[560px] bg-primary/10 rounded-full blur-[110px] pointer-events-none" />
 
       <motion.div

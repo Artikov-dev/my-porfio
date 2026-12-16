@@ -23,6 +23,8 @@ test('formatPeriod handles ongoing, finished and single-year roles', () => {
   assert.equal(formatPeriod({ start: '2026', end: undefined }, 'en', 'Present'), '2026');
   assert.equal(formatPeriod({ start: '2025-07', end: null }, 'en', 'Present'), 'Jul 2025 – Present');
   assert.equal(formatPeriod({ start: '2025-07', end: '2025-09' }, 'en', 'Present'), 'Jul 2025 – Sep 2025');
+  // Uzbek month names are spelled out (browsers don't have them)
+  assert.equal(formatPeriod({ start: '2026-11', end: null }, 'uz', 'Hozirgacha'), 'noy 2026 – Hozirgacha');
 });
 
 test('experience is listed newest first', () => {
@@ -43,5 +45,5 @@ test('yearsOfExperience counts whole years from the first role', async () => {
   const { yearsOfExperience, companyCount } = await import('../src/lib/experience.ts');
   assert.equal(yearsOfExperience(new Date(2026, 11, 16)), 2); // first role: 2024-11
   assert.equal(yearsOfExperience(new Date(2025, 0, 1)), 1); // never shows 0
-  assert.equal(companyCount(), 5);
+  assert.equal(companyCount(), 7);
 });

@@ -41,8 +41,10 @@ export const TextReveal: React.FC<TextRevealProps> = ({ text, className, delay =
     },
   };
 
+  // A <span> (not <div>) so it is valid inside the <h1>; real spaces between the words so the
+  // heading's text reads "Full Stack" for search engines and screen readers, not "FullStack"
   return (
-    <motion.div
+    <motion.span
       style={{ overflow: 'hidden', display: 'flex', flexWrap: 'wrap' }}
       variants={container}
       initial="hidden"
@@ -50,14 +52,17 @@ export const TextReveal: React.FC<TextRevealProps> = ({ text, className, delay =
       className={twMerge('inline-flex', className)}
     >
       {words.map((word, index) => (
-        <span key={index} style={{ marginRight: '0.25em', display: 'inline-flex' }}>
-          {Array.from(word).map((letter, index) => (
-            <motion.span variants={child} key={index} style={{ display: 'inline-block' }}>
-              {letter === ' ' ? '\u00A0' : letter}
-            </motion.span>
-          ))}
-        </span>
+        <React.Fragment key={index}>
+          {index > 0 && ' '}
+          <span style={{ marginRight: index < words.length - 1 ? '0.25em' : 0, display: 'inline-flex' }}>
+            {Array.from(word).map((letter, i) => (
+              <motion.span variants={child} key={i} style={{ display: 'inline-block' }}>
+                {letter}
+              </motion.span>
+            ))}
+          </span>
+        </React.Fragment>
       ))}
-    </motion.div>
+    </motion.span>
   );
 };

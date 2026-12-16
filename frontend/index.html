@@ -20,17 +20,31 @@
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Roma Artikov",
-        "alternateName": "Ro'zimuhammad Artikov",
-        "jobTitle": "Full-Stack Engineer",
-        "url": "https://artikov.dev/",
-        "image": "https://artikov.dev/imRA.webp",
-        "address": { "@type": "PostalAddress", "addressCountry": "UZ" },
-        "sameAs": [
-          "https://github.com/Artikov-dev",
-          "https://www.linkedin.com/in/artikovdev/",
-          "https://t.me/artikov_06_tt"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://artikov.dev/#person",
+            "name": "Roma Artikov",
+            "alternateName": ["Ro'zimuhammad Artikov", "Rozimuhammadxon Artikov"],
+            "jobTitle": "Full-Stack Engineer",
+            "url": "https://artikov.dev/",
+            "image": "https://artikov.dev/imRA.webp",
+            "address": { "@type": "PostalAddress", "addressLocality": "Tashkent", "addressCountry": "UZ" },
+            "knowsAbout": ["React", "TypeScript", "Node.js", "Express", "PostgreSQL", "Tailwind CSS", "WebSockets"],
+            "sameAs": [
+              "https://github.com/Artikov-dev",
+              "https://www.linkedin.com/in/artikovdev/",
+              "https://t.me/artikov_06_tt"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://artikov.dev/#website",
+            "url": "https://artikov.dev/",
+            "name": "Roma Artikov",
+            "inLanguage": ["en", "uz", "ru"],
+            "publisher": { "@id": "https://artikov.dev/#person" }
+          }
         ]
       }
     </script>
@@ -41,13 +55,18 @@
     <meta data-rh="true" property="og:title" content="Roma Artikov | Full-Stack Engineer" />
     <meta data-rh="true" property="og:description" content="I build high-performance, secure, and enterprise-grade web applications with a focus on Clean Architecture." />
     <meta data-rh="true" property="og:image" content="https://artikov.dev/og_banner.jpg" />
+    <meta data-rh="true" property="og:image:width" content="1024" />
+    <meta data-rh="true" property="og:image:height" content="1024" />
+    <meta data-rh="true" property="og:image:alt" content="Roma Artikov — Full-Stack Engineer" />
+    <meta data-rh="true" property="og:site_name" content="Roma Artikov" />
 
     <!-- Twitter -->
-    <meta data-rh="true" property="twitter:card" content="summary_large_image" />
-    <meta data-rh="true" property="twitter:url" content="https://artikov.dev/" />
-    <meta data-rh="true" property="twitter:title" content="Roma Artikov | Full-Stack Engineer" />
-    <meta data-rh="true" property="twitter:description" content="I build high-performance, secure, and enterprise-grade web applications with a focus on Clean Architecture." />
-    <meta data-rh="true" property="twitter:image" content="https://artikov.dev/og_banner.jpg" />
+    <meta data-rh="true" name="twitter:card" content="summary_large_image" />
+    <meta data-rh="true" name="twitter:url" content="https://artikov.dev/" />
+    <meta data-rh="true" name="twitter:title" content="Roma Artikov | Full-Stack Engineer" />
+    <meta data-rh="true" name="twitter:description" content="I build high-performance, secure, and enterprise-grade web applications with a focus on Clean Architecture." />
+    <meta data-rh="true" name="twitter:image" content="https://artikov.dev/og_banner.jpg" />
+    <meta data-rh="true" name="twitter:image:alt" content="Roma Artikov — Full-Stack Engineer" />
   </head>
   <body>
     <div id="root"></div>

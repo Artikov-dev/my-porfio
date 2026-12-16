@@ -1,6 +1,7 @@
 import React from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
 import { LayoutDashboard, MessageSquare, FolderGit2, BookOpen, LogOut, Search, Activity } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
 import { api } from '@/lib/api';
 import { useSocketContext } from '@/contexts/SocketContext';
 
@@ -32,6 +33,10 @@ export const AdminLayout = () => {
 
   return (
     <div className="min-h-screen bg-background flex">
+      {/* Private pages: keep them out of search results (vercel.json also sends X-Robots-Tag) */}
+      <Helmet>
+        <meta name="robots" content="noindex, nofollow" />
+      </Helmet>
       {/* Sidebar */}
       <aside className="w-64 border-r border-border bg-background/50 backdrop-blur-xl hidden md:flex md:flex-col">
         <div className="h-16 flex items-center px-6 border-b border-border">

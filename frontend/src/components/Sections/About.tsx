@@ -4,15 +4,15 @@ import { Briefcase, Code2, FileText, MapPin } from 'lucide-react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/contexts/I18nContext';
-import { EXPERIENCE } from '@/lib/experience';
+import { currentRoles } from '@/lib/experience';
 
 export const AboutSection = () => {
   const { t } = useI18n();
-  const current = EXPERIENCE.find((item) => item.end === null);
+  const current = currentRoles();
 
   const facts = [
     { icon: MapPin, label: t('fact_location'), value: t('hero_location') },
-    ...(current ? [{ icon: Briefcase, label: t('fact_now'), value: `${t(current.roleKey)} · ${t(current.companyKey)}` }] : []),
+    ...current.map((role) => ({ icon: Briefcase, label: t('fact_now'), value: `${t(role.roleKey)} · ${t(role.companyKey)}` })),
     { icon: Code2, label: t('fact_focus'), value: t('fact_focus_val') },
   ];
 
@@ -54,7 +54,7 @@ export const AboutSection = () => {
             <div className="card divide-y divide-border">
             <dl className="divide-y divide-border">
               {facts.map(({ icon: Icon, label, value }) => (
-                <div key={label} className="flex items-start gap-3 px-5 py-3.5">
+                <div key={`${label}-${value}`} className="flex items-start gap-3 px-5 py-3.5">
                   <Icon className="w-4 h-4 mt-0.5 shrink-0 text-primary" aria-hidden="true" />
                   <dt className="w-28 shrink-0 text-sm text-text-tertiary">{label}</dt>
                   <dd className="text-sm font-medium text-foreground">{value}</dd>

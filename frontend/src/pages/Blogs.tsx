@@ -59,7 +59,17 @@ export const Blogs = () => {
   return (
     <PageWrapper>
       <div className="min-h-screen bg-background pt-24 md:pt-32 pb-20 px-4 md:px-6">
-        <SEO title={selectedBlog ? (selectedBlog.title[language] || selectedBlog.title.en) : t('blog')} />
+        {selectedBlog ? (
+          <SEO
+            title={selectedBlog.title[language] || selectedBlog.title.en}
+            description={(selectedBlog.content[language] || selectedBlog.content.en || '').replace(/```[\s\S]*?```/g, ' ').replace(/[#*_`>\-[\]()]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160)}
+            ogImage={selectedBlog.image_url || undefined}
+            path={`/blogs?post=${encodeURIComponent(String(selectedBlog.id))}`}
+            type="article"
+          />
+        ) : (
+          <SEO title={t('blog')} description={t('blog_desc')} />
+        )}
         <div className="max-w-5xl mx-auto">
           {/* Header Section */}
           <div className="text-center mb-12 md:mb-16">

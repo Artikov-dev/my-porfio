@@ -10,9 +10,21 @@ export interface ExperienceItem {
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
+    roleKey: "exp6_role",
+    companyKey: "exp6_comp",
+    start: "2026-11", end: null,
+    descKey: "exp6_desc"
+  },
+  {
+    roleKey: "exp7_role",
+    companyKey: "exp7_comp",
+    start: "2026-11", end: null,
+    descKey: "exp7_desc"
+  },
+  {
     roleKey: "exp5_role",
     companyKey: "exp5_comp",
-    start: "2026-07", end: null,
+    start: "2026-07", end: "2026-09", // until 1 October 2026
     descKey: "exp5_desc"
   },
   {
@@ -44,9 +56,13 @@ export const EXPERIENCE: ExperienceItem[] = [
 // Periods are formatted in the visitor's language
 const LOCALES: Record<string, string> = { en: 'en-US', uz: 'uz-UZ', ru: 'ru-RU' };
 
+// Browsers have no Uzbek month names (Chrome printed "2026 M11"), so Uzbek is spelled out here
+const UZ_MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyun', 'iyul', 'avg', 'sen', 'okt', 'noy', 'dek'];
+
 const formatDate = (value: string, language: string) => {
   if (!value.includes('-')) return value; // year only
   const [year, month] = value.split('-').map(Number);
+  if (language === 'uz') return `${UZ_MONTHS[month - 1]} ${year}`;
   return new Date(year, month - 1).toLocaleDateString(LOCALES[language] ?? 'en-US', { month: 'short', year: 'numeric' });
 };
 
@@ -65,3 +81,6 @@ export const yearsOfExperience = (now: Date = new Date()) => {
 
 // Distinct employers (one company can appear more than once)
 export const companyCount = () => new Set(EXPERIENCE.map((item) => item.companyKey)).size;
+
+// All roles still in progress (there can be more than one at a time)
+export const currentRoles = () => EXPERIENCE.filter((item) => item.end === null);

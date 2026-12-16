@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { escapeHtml, fetchJson } from '../api/_shared.js';
 import { buildPage, injectMeta, summarize } from '../api/blog-share.js';
 import { buildSitemap } from '../api/sitemap.js';
+import { buildProjectPage } from '../api/project-share.js';
 
 const POST_ID = '3f1b2c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
 
@@ -14,7 +15,7 @@ const SHELL = `<html><head><title>Roma Artikov | Full-Stack Engineer</title>
 <meta data-rh="true" property="og:title" content="home" />
 <meta data-rh="true" property="og:description" content="home" />
 <meta data-rh="true" property="og:image" content="https://artikov.dev/og_banner.jpg" />
-<meta data-rh="true" property="twitter:title" content="home" />
+<meta data-rh="true" name="twitter:title" content="home" />
 </head><body></body></html>`;
 
 // Fake fetch: the app shell for index.html, the given JSON (or a failure) for API calls
@@ -74,9 +75,23 @@ test('sitemap lists static pages and only real (UUID) blog posts', async () => {
   assert.ok(!xml.includes('blog-1'));
   // the fake backend returns the same list for /projects
   assert.ok(xml.includes(`<loc>https://artikov.dev/projects/${POST_ID}</loc>`));
+  // language alternates, with & escaped inside the XML
+  assert.ok(xml.includes('hreflang="uz" href="https://artikov.dev/?lang=uz"'));
+  assert.ok(xml.includes(`hreflang="ru" href="https://artikov.dev/blogs?post=${POST_ID}&amp;lang=ru"`));
 });
 
 test('sitemap still has the static pages when the backend is asleep', async () => {
   const xml = await buildSitemap(fakeFetch(undefined));
   assert.equal((xml.match(/<url>/g) || []).length, 4);
+});
+
+test('project pages get their own link-preview meta; sample ids and a sleeping backend fall back', async () => {
+  const project = { title: { en: 'ControlLife', uz: 'ControlLife UZ' }, description: { en: 'Task manager' }, image_url: 'https://img.test/p.png' };
+  const html = await buildProjectPage({ host: 'artikov.dev', projectId: POST_ID, lang: 'uz', fetchImpl: fakeFetch({ data: project }) });
+  assert.ok(html.includes('<title>ControlLife UZ | Roma Artikov</title>'));
+  assert.ok(html.includes(`href="https://artikov.dev/projects/${POST_ID}"`));
+  assert.ok(html.includes('property="og:image" content="https://img.test/p.png"'));
+  assert.ok(html.includes('name="twitter:title" content="ControlLife UZ | Roma Artikov"'));
+  assert.equal(await buildProjectPage({ host: 'artikov.dev', projectId: 'proj-0', lang: 'en', fetchImpl: fakeFetch({ data: project }) }), SHELL);
+  assert.equal(await buildProjectPage({ host: 'artikov.dev', projectId: POST_ID, lang: 'en', fetchImpl: fakeFetch(undefined) }), SHELL);
 });

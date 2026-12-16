@@ -8,7 +8,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { buttonClassName } from '@/components/ui/Button';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Download, FileText, MapPin } from 'lucide-react';
-import { EXPERIENCE, yearsOfExperience, companyCount } from '@/lib/experience';
+import { currentRoles, yearsOfExperience, companyCount } from '@/lib/experience';
 import { useProjects } from '@/hooks/useProjects';
 import { FluidBackground } from './FluidBackground';
 import { TextReveal } from '@/components/ui/TextReveal';
@@ -38,7 +38,10 @@ export const ParallaxHero = () => {
   const idle = useIdle();
   const reduceMotion = useReducedMotion();
   const { projects } = useProjects();
-  const current = EXPERIENCE.find((item) => item.end === null);
+  const current = currentRoles();
+  // Same role at several places → "Teacher · A · B"; different roles → "Role A · A" (first one)
+  const sameRole = current.every((item) => t(item.roleKey) === t(current[0]?.roleKey ?? ''));
+  const currentCompanies = (sameRole ? current : current.slice(0, 1)).map((item) => t(item.companyKey)).join(' · ');
 
   const stats = [
     { value: `${yearsOfExperience()}+`, label: t('stat_years') },
@@ -112,18 +115,22 @@ export const ParallaxHero = () => {
               <MapPin className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
               {t('hero_location')}
             </span>
-            {current && (
+            {current.length > 0 && (
               <>
                 <span className="h-3 w-px bg-border" aria-hidden="true" />
                 <span>
-                  {t(current.roleKey)} · <span className="text-foreground font-medium">{t(current.companyKey)}</span>
+                  {t(current[0].roleKey)} · <span className="text-foreground font-medium">{currentCompanies}</span>
                 </span>
               </>
             )}
           </div>
 
           <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5 flex flex-col items-center gap-1">
-            <TextReveal text={t('hero_title1')} />
+            {/* The name is part of the main heading — it's what people search for */}
+            <span className="block text-base sm:text-lg md:text-xl font-semibold tracking-normal text-slate-600 dark:text-slate-300 mb-2">
+              Roma Artikov
+            </span>{' '}
+            <TextReveal text={t('hero_title1')} />{' '}
             <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover pb-1" delay={0.5} />
           </h1>
 
