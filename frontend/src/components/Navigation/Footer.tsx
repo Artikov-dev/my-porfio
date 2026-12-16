@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
+import { useNowPlaying } from '@/lib/nowPlaying';
 import { GithubIcon, InstagramIcon, LinkedinIcon, MailIcon, TelegramIcon } from '@/components/ui/SocialIcons';
 
 const SOCIALS = [
@@ -31,6 +32,7 @@ const useTashkentTime = (language: string) => {
 export const Footer = () => {
   const { t, language } = useI18n();
   const time = useTashkentTime(language);
+  const nowPlaying = useNowPlaying();
 
   const links = [
     { label: t('about'), to: '/#about' },
@@ -64,6 +66,19 @@ export const Footer = () => {
               Artikov
             </Link>
             <p className="text-sm text-text-secondary max-w-xs">{t('footer_built')}</p>
+            {nowPlaying.playing && (
+              <p className="text-sm text-text-secondary inline-flex items-center gap-2 max-w-xs" aria-live="polite">
+                {/* Little equaliser while music plays */}
+                <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
+                  {[0, 0.2, 0.4, 0.1].map((delay) => (
+                    <span key={delay} className="w-[3px] rounded-sm bg-primary animate-[eq_0.9s_ease-in-out_infinite]" style={{ animationDelay: `${delay}s` }} />
+                  ))}
+                </span>
+                <span className="truncate">
+                  {t('now_playing')}: <span className="text-foreground">{nowPlaying.title ?? 'Lo-fi'}</span>
+                </span>
+              </p>
+            )}
             <p className="text-sm text-text-secondary inline-flex items-center gap-2">
               <span className="h-2 w-2 rounded-full bg-[var(--color-success)]" aria-hidden="true" />
               {t('footer_time')} · <time className="tabular-nums text-foreground">{time}</time>

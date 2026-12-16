@@ -35,8 +35,8 @@ test('experience is listed newest first', () => {
 test('every language has a CV file that actually exists in /public', () => {
   for (const language of ['en', 'uz', 'ru']) {
     const { fileName, url } = getResume(language);
-    assert.ok(existsSync(publicDir + fileName), `missing ${fileName}`);
-    assert.equal(url, `/${encodeURIComponent(fileName)}`);
+    assert.ok(existsSync(publicDir + 'cv/' + fileName), `missing ${fileName} — run npm run cv`);
+    assert.equal(url, `/cv/${fileName}`);
   }
   assert.deepEqual(getResume('de'), getResume('en'));
 });
@@ -46,4 +46,22 @@ test('yearsOfExperience counts whole years from the first role', async () => {
   assert.equal(yearsOfExperience(new Date(2026, 11, 16)), 2); // first role: 2024-11
   assert.equal(yearsOfExperience(new Date(2025, 0, 1)), 1); // never shows 0
   assert.equal(companyCount(), 7);
+});
+
+test('extractHeadings finds ## / ### headings outside code blocks, with unique ids', async () => {
+  const { extractHeadings } = await import('../src/lib/markdown.ts');
+  const md = '## Kirish\ntext\n```\n## not a heading\n```\n### Тест\n## Kirish';
+  const h = extractHeadings(md);
+  assert.deepEqual(h.map((x) => [x.level, x.text]), [[2, 'Kirish'], [3, 'Тест'], [2, 'Kirish']]);
+  assert.equal(new Set(h.map((x) => x.id)).size, 3);
+  assert.equal(h[1].id, 'h1-тест');
+});
+
+test('GitHub stats: longest streak and top language', async () => {
+  const { longestStreak, topLanguage } = await import('../src/lib/githubStats.ts');
+  const day = (count) => ({ date: '', count });
+  assert.equal(longestStreak([day(1), day(2), day(0), day(1), day(1), day(1), day(0)]), 3);
+  assert.equal(longestStreak([]), 0);
+  assert.equal(topLanguage([{ language: 'TypeScript', fork: false }, { language: 'Go', fork: true }, { language: 'Go', fork: true }, { language: 'TypeScript', fork: false }]), 'TypeScript');
+  assert.equal(topLanguage([]), null);
 });

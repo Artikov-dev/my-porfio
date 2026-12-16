@@ -8,6 +8,7 @@ import { Footer } from '@/components/Navigation/Footer';
 import { Spotlight } from '@/components/ui/Spotlight';
 import { MusicPlayer } from '@/components/ui/MusicPlayer';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
+import { BackToTop, CursorRing, ScrollProgress } from '@/components/ui/PageChrome';
 
 // The home page is the landing page and holds the LCP element: bundle it with the app
 // instead of fetching it as a second chunk after the main bundle
@@ -93,6 +94,9 @@ function App() {
         </Suspense>
       )}
       {!hidePublicUI && <Spotlight />}
+      {!hidePublicUI && <ScrollProgress />}
+      {!hidePublicUI && <BackToTop />}
+      {!hidePublicUI && <CursorRing />}
       {!hidePublicUI && (
         // Bottom-left dock: music + "N viewing now" in one place (they used to float separately)
         <div className="fixed z-[90] bottom-24 left-4 md:bottom-6 md:left-6 lg:left-8 flex items-center gap-2">

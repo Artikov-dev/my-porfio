@@ -7,15 +7,19 @@ import { getResume } from '@/lib/resume';
 import { useTheme } from '@/contexts/ThemeContext';
 import { buttonClassName } from '@/components/ui/Button';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Download, FileText, MapPin } from 'lucide-react';
+import { ArrowRight, ChevronDown, Download, FileText, MapPin } from 'lucide-react';
+import { isSnowSeason } from '@/lib/season';
+import { scrollToSection } from '@/lib/utils';
 import { currentRoles, yearsOfExperience, companyCount } from '@/lib/experience';
 import { useProjects } from '@/hooks/useProjects';
 import { TextReveal } from '@/components/ui/TextReveal';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Typewriter } from '@/components/ui/Typewriter';
+import { CountUp } from '@/components/ui/CountUp';
 
 // Decorative backdrops: loaded once the browser is idle, after the first paint
 const Starfield = React.lazy(() => import('./Starfield').then(m => ({ default: m.Starfield })));
+const Snowfall = React.lazy(() => import('./Snowfall').then(m => ({ default: m.Snowfall })));
 const FluidBackground = React.lazy(() => import('./FluidBackground').then(m => ({ default: m.FluidBackground })));
 
 // The fluid sim only reacts to a hovering mouse. On touch screens it never receives input
@@ -82,6 +86,20 @@ export const ParallaxHero = () => {
         </Suspense>
       )}
 
+      {/* Light mode: slowly drifting soft colour blobs (the dark mode has the stars) */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none dark:hidden" aria-hidden="true">
+        <div className="aurora-blob absolute -top-32 -left-24 h-[520px] w-[520px] rounded-full bg-[#5e8ecb]/25 blur-[100px]" />
+        <div className="aurora-blob absolute top-1/3 -right-32 h-[460px] w-[460px] rounded-full bg-[#a5b4fc]/30 blur-[110px] [animation-delay:-6s]" />
+        <div className="aurora-blob absolute -bottom-40 left-1/3 h-[420px] w-[420px] rounded-full bg-[#7dd3fc]/20 blur-[100px] [animation-delay:-12s]" />
+      </div>
+
+      {/* Winter only: light snow */}
+      {idle && !reduceMotion && isSnowSeason() && (
+        <Suspense fallback={null}>
+          <Snowfall />
+        </Suspense>
+      )}
+
       {/* Soft accent glow behind the title */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[640px] h-[640px] bg-primary/15 rounded-full blur-[120px] pointer-events-none" />
 
@@ -140,8 +158,18 @@ export const ParallaxHero = () => {
 
           <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5 flex flex-col items-center gap-1">
             {/* The name is part of the main heading — it's what people search for */}
-            <span className="block text-base sm:text-lg md:text-xl font-semibold tracking-normal text-slate-600 dark:text-slate-300 mb-2">
-              Roma Artikov
+            {/* Hover the name to see the full one. "Roma Artikov" stays the real text (search engines,
+                screen readers); the full name is a visual overlay */}
+            <span className="group/name relative mx-auto mb-2 grid w-fit cursor-default text-base sm:text-lg md:text-xl font-semibold tracking-normal text-slate-600 dark:text-slate-300">
+              <span className="col-start-1 row-start-1 transition-all duration-300 group-hover/name:opacity-0 group-hover/name:-translate-y-1">
+                Roma Artikov
+              </span>
+              <span
+                className="col-start-1 row-start-1 whitespace-nowrap text-primary opacity-0 translate-y-1 transition-all duration-300 group-hover/name:opacity-100 group-hover/name:translate-y-0"
+                aria-hidden="true"
+              >
+                Ro'zimuhammad Artikov
+              </span>
             </span>{' '}
             <TextReveal text={t('hero_title1')} />{' '}
             <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover pb-1" delay={0.5} />
@@ -207,13 +235,32 @@ export const ParallaxHero = () => {
             {stats.map((stat) => (
               <div key={stat.label} className="px-3 py-4 flex flex-col items-center gap-1">
                 <dt className="sr-only">{stat.label}</dt>
-                <dd className="text-2xl md:text-3xl font-bold text-foreground tabular-nums">{stat.value}</dd>
+                <dd className="text-2xl md:text-3xl font-bold text-foreground"><CountUp value={stat.value} delay={1.1} /></dd>
                 <dd className="text-[11px] md:text-xs leading-tight text-text-secondary">{stat.label}</dd>
               </div>
             ))}
           </motion.dl>
         </motion.div>
       </motion.div>
+
+      {/* "There's more below" */}
+      <motion.a
+        href="#about"
+        onClick={(e) => {
+          e.preventDefault();
+          scrollToSection('about');
+        }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ delay: 1.8, duration: 0.6 }}
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1 text-xs text-text-tertiary hover:text-primary transition-colors"
+        aria-label={t('about')}
+      >
+        <span className="grid h-9 w-6 place-items-start justify-center rounded-full border-2 border-current pt-1.5" aria-hidden="true">
+          <span className="h-1.5 w-1 rounded-full bg-current animate-[scroll-dot_1.8s_ease-in-out_infinite]" />
+        </span>
+        <ChevronDown className="w-4 h-4 animate-bounce" aria-hidden="true" />
+      </motion.a>
     </div>
   );
 };

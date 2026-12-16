@@ -11,6 +11,7 @@ import { SEO } from '@/components/SEO/SEO';
 
 // Below the fold, with its own calendar library: fetched in parallel instead of in the main bundle
 const DevRoomSection = React.lazy(() => import('@/components/Sections/DevRoomSection').then((m) => ({ default: m.DevRoomSection })));
+const LatestPosts = React.lazy(() => import('@/components/Sections/LatestPosts').then((m) => ({ default: m.LatestPosts })));
 const GithubActivity = React.lazy(() => import('@/components/Sections/GithubActivity').then((m) => ({ default: m.GithubActivity })));
 
 export const Home = () => {
@@ -34,6 +35,9 @@ export const Home = () => {
           </Suspense>
           <Suspense fallback={<div id="workspace" className="min-h-[900px]" />}>
             <DevRoomSection />
+          </Suspense>
+          <Suspense fallback={<div className="min-h-[520px]" />}>
+            <LatestPosts />
           </Suspense>
           <ContactSection />
         </div>

@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { useI18n } from '@/contexts/I18nContext';
 import { buttonClassName } from '@/components/ui/Button';
-import { Download, ArrowLeft, FileText, ExternalLink } from 'lucide-react';
+import { Download, ArrowLeft, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageWrapper } from '@/components/Layout/PageWrapper';
 import { motion } from 'framer-motion';
 import { SEO } from '@/components/SEO/SEO';
 import { getResume } from '@/lib/resume';
 import { cn } from '@/lib/utils';
-import { PdfPages, PdfStatus } from '@/components/Resume/PdfPages';
+import { CvDocument } from '@/components/Resume/CvDocument';
+import { buildCvModel } from '@/lib/cvModel';
+import type { CvLanguage } from '@/lib/cv';
 import { GithubIcon, LinkedinIcon, MailIcon, TelegramIcon } from '@/components/ui/SocialIcons';
 
 const LANGUAGES = [
@@ -24,33 +26,11 @@ const CONTACTS = [
   { name: 'Email', value: 'artikovrozik52@gmail.com', href: 'mailto:artikovrozik52@gmail.com', Icon: MailIcon },
 ];
 
-// Shown when the PDF can't be loaded or rendered
-const NoPreview = ({ pdfUrl, fileName }: { pdfUrl: string; fileName: string }) => {
-  const { t } = useI18n();
-  return (
-    <div className="flex flex-col items-center justify-center py-16 px-6 text-center max-w-md mx-auto">
-      <div className="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-5">
-        <FileText className="w-8 h-8 text-primary" />
-      </div>
-      <p className="text-sm text-foreground/50 mb-2 break-all">{fileName}</p>
-      <p className="text-foreground/70 mb-6 leading-relaxed">{t('resume_no_preview')}</p>
-      <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-        <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className={buttonClassName('solid', 'flex items-center justify-center gap-2 px-6 py-3 rounded-xl')}>
-          <ExternalLink className="w-5 h-5" /> {t('resume_open')}
-        </a>
-        <a href={pdfUrl} download={fileName} className={buttonClassName('outline', 'flex items-center justify-center gap-2 px-6 py-3 rounded-xl')}>
-          <Download className="w-5 h-5" /> {t('download_cv')}
-        </a>
-      </div>
-    </div>
-  );
-};
-
 export const ResumeViewer = () => {
   const { language, setLanguage, t } = useI18n();
-  const [status, setStatus] = useState<PdfStatus>('loading');
   const { url: pdfUrl, fileName } = getResume(language);
-  const pageLabel = React.useCallback((n: number) => t('resume_page').replace('{n}', String(n)), [t]);
+  // Same content as the PDF, rendered as a page: readable, selectable and searchable on any screen
+  const model = useMemo(() => buildCvModel(language as CvLanguage), [language]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -150,18 +130,13 @@ export const ResumeViewer = () => {
           </div>
         </motion.aside>
 
-        {/* The "desk": CV pages rendered as paper sheets */}
         <motion.main
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.1 }}
-          aria-busy={status === 'loading'}
-          className="min-w-0 rounded-2xl bg-foreground/[0.04] border border-border p-3 sm:p-6 md:p-8"
+          className="min-w-0"
         >
-          {status === 'loading' && <p className="sr-only" role="status">{t('resume_loading')}</p>}
-          {status === 'error' && <NoPreview pdfUrl={pdfUrl} fileName={fileName} />}
-          {/* Always mounted (renders nothing on error) so switching language retries the load */}
-          <PdfPages url={pdfUrl} pageLabel={pageLabel} onStatusChange={setStatus} />
+          <CvDocument model={model} />
         </motion.main>
       </div>
     </PageWrapper>

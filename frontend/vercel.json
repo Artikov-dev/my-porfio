@@ -1,4 +1,21 @@
 {
+  "redirects": [
+    {
+      "source": "/Rozimuhammadkhon_Artikov_CV_EN.pdf",
+      "destination": "/cv/Artikov_CV_EN.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/Rozimuhammadxon_Artikov_CV_UZ.pdf",
+      "destination": "/cv/Artikov_CV_UZ.pdf",
+      "permanent": true
+    },
+    {
+      "source": "/:file(Ro.+rus.+\\.pdf)",
+      "destination": "/cv/Artikov_CV_RU.pdf",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(admin|admin/.*|aadminsecret)",

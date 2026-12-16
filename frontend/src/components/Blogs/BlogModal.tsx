@@ -1,21 +1,37 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { X, Clock, Eye, Calendar, Share2, Check, ArrowLeft, Sparkles } from 'lucide-react';
+import { motion, AnimatePresence, useMotionValue } from 'framer-motion';
+import { X, Clock, Eye, Calendar, Share2, Check, ArrowLeft, ArrowRight, Sparkles, ListOrdered } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { Button } from '@/components/ui/Button';
 import { toast } from 'react-hot-toast';
 import { BlogItem } from '@/lib/mockBlogs';
 import { optimizeImage } from '@/lib/utils';
 import { Markdown } from '@/components/ui/Markdown';
+import { extractHeadings } from '@/lib/markdown';
 
 interface BlogModalProps {
   blog: BlogItem | null;
   onClose: () => void;
+  /** The article shown as "Next article" at the end */
+  nextBlog?: BlogItem | null;
+  onOpenBlog?: (blog: BlogItem) => void;
 }
 
-export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
+// Browsers have no Uzbek month names (Chrome printed "M11")
+const UZ_MONTHS = ['yanvar', 'fevral', 'mart', 'aprel', 'may', 'iyun', 'iyul', 'avgust', 'sentabr', 'oktabr', 'noyabr', 'dekabr'];
+
+export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose, nextBlog, onOpenBlog }) => {
   const { t, language } = useI18n();
   const [copied, setCopied] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  // Reading progress (0–1) as a motion value: updating it on scroll doesn't re-render the article
+  const progress = useMotionValue(0);
+
+  // Opening another post (e.g. "Next article") starts it from the top
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    progress.set(0);
+  }, [blog?.id, progress]);
 
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -61,10 +77,22 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
   const title = blog.title[language] || blog.title.en || '';
   const content = blog.content[language] || blog.content.en || '';
 
-  const formattedDate = new Date(blog.created_at || Date.now()).toLocaleDateString(
-    language === 'uz' ? 'uz-UZ' : language === 'ru' ? 'ru-RU' : 'en-US',
-    { year: 'numeric', month: 'long', day: 'numeric' }
-  );
+  const date = new Date(blog.created_at || Date.now());
+  const formattedDate =
+    language === 'uz'
+      ? `${date.getDate()}-${UZ_MONTHS[date.getMonth()]}, ${date.getFullYear()}`
+      : date.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const headings = extractHeadings(content);
+
+  const onScroll = (e: React.UIEvent<HTMLDivElement>) => {
+    const el = e.currentTarget;
+    const max = el.scrollHeight - el.clientHeight;
+    progress.set(max > 0 ? el.scrollTop / max : 0);
+  };
+
+  const goToHeading = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleShare = async () => {
     const url = window.location.href;
@@ -113,6 +141,13 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
           className="relative w-full max-w-4xl max-h-[92vh] bg-background/95 dark:bg-slate-900/95 border border-white/20 dark:border-white/10 rounded-3xl shadow-2xl overflow-hidden flex flex-col z-10 backdrop-blur-2xl"
           onClick={(e) => e.stopPropagation()}
         >
+          {/* Reading progress */}
+          <motion.div
+            className="absolute top-0 left-0 right-0 h-1 bg-primary origin-left z-40"
+            style={{ scaleX: progress }}
+            aria-hidden="true"
+          />
+
           {/* Top Bar with Close Button */}
           <div className="absolute top-4 right-4 z-30 flex items-center gap-2">
             <button
@@ -134,7 +169,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
           </div>
 
           {/* Scrollable Container */}
-          <div className="overflow-y-auto flex-1 custom-scrollbar">
+          <div ref={scrollRef} onScroll={onScroll} className="overflow-y-auto flex-1 custom-scrollbar">
             {/* Cover Image Banner */}
             <div className="relative h-64 sm:h-80 md:h-96 w-full overflow-hidden">
               <div 
@@ -210,10 +245,56 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose }) => {
                 </div>
               </div>
 
+              {/* Table of contents (only when the article has a few sections) */}
+              {headings.length >= 2 && (
+                <details open className="group mb-8 rounded-2xl border border-border bg-foreground/[0.03] p-4 md:p-5">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-foreground">
+                    <ListOrdered className="w-4 h-4 text-primary" aria-hidden="true" />
+                    {t('blog_toc')}
+                    <span className="ml-auto text-xs text-text-tertiary transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+                  </summary>
+                  <ol className="mt-3 space-y-1.5 text-sm">
+                    {headings.map((h) => (
+                      <li key={h.id} className={h.level === 3 ? 'pl-4' : ''}>
+                        <button
+                          type="button"
+                          onClick={() => goToHeading(h.id)}
+                          className="text-left text-text-secondary hover:text-primary transition-colors"
+                        >
+                          {h.text}
+                        </button>
+                      </li>
+                    ))}
+                  </ol>
+                </details>
+              )}
+
               {/* Rendered Body Content */}
               <div className="article-body">
                 <Markdown text={content} />
               </div>
+
+              {/* Next article */}
+              {nextBlog && onOpenBlog && (
+                <button
+                  type="button"
+                  onClick={() => onOpenBlog(nextBlog)}
+                  className="group mt-12 w-full flex items-center gap-4 rounded-2xl border border-border p-3 pr-5 text-left hover:border-primary/50 hover:bg-primary/5 transition-colors"
+                >
+                  <span
+                    className="h-20 w-28 shrink-0 rounded-xl bg-cover bg-center bg-foreground/5"
+                    style={{ backgroundImage: `url(${optimizeImage(nextBlog.image_url, 300)})` }}
+                    aria-hidden="true"
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-primary mb-1">{t('blog_next')}</span>
+                    <span className="block font-bold text-foreground line-clamp-2">
+                      {nextBlog.title[language] || nextBlog.title.en}
+                    </span>
+                  </span>
+                  <ArrowRight className="w-5 h-5 shrink-0 text-primary transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                </button>
+              )}
 
               {/* Bottom Action Footer */}
               <div className="mt-12 pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4">

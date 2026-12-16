@@ -1,3 +1,4 @@
+import type React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
@@ -17,14 +18,26 @@ export const ProjectCard = ({ project, featured = false, className }: ProjectCar
   const title = projectText(project, 'title', language);
   const description = projectText(project, 'description', language) || projectText(project, 'content', language);
 
+  // A soft light follows the cursor across the card (CSS variables — no re-render)
+  const onMouseMove = (e: React.MouseEvent<HTMLElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+    e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+  };
+
   return (
     <article
+      onMouseMove={onMouseMove}
       className={cn(
         'group relative card overflow-hidden flex flex-col h-full transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-[0_20px_40px_-20px_rgba(26,54,93,0.35)] dark:hover:shadow-[0_20px_40px_-20px_rgba(94,142,203,0.35)]',
         featured && 'md:flex-row',
         className
       )}
     >
+      <div
+        className="pointer-events-none absolute inset-0 z-[1] rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100 [background:radial-gradient(420px_circle_at_var(--mx,50%)_var(--my,50%),rgba(94,142,203,0.14),transparent_60%)]"
+        aria-hidden="true"
+      />
       <div className={cn('relative overflow-hidden bg-surface shrink-0', featured ? 'h-56 md:h-auto md:w-[55%] md:min-h-[340px]' : 'h-48')}>
         <img
           src={optimizeImage(project.image_url, featured ? 1200 : 800)}
@@ -34,7 +47,8 @@ export const ProjectCard = ({ project, featured = false, className }: ProjectCar
           alt=""
           loading="lazy"
           decoding="async"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+          // Hover: the image slowly scrolls top → bottom (a full-page screenshot "previews" the site)
+          className="absolute inset-0 h-full w-full object-cover object-top group-hover:object-bottom group-hover:scale-[1.02] [transition:object-position_4s_ease-in-out,transform_700ms_ease-out] motion-reduce:transition-none"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
         {featured && (

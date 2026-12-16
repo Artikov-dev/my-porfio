@@ -3,6 +3,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/contexts/I18nContext';
 import { EXPERIENCE, formatPeriod } from '@/lib/experience';
 import { cn } from '@/lib/utils';
+import { CompanyBadge } from '@/components/ui/CompanyBadge';
 
 export const ExperienceSection = () => {
   const { t, language } = useI18n();
@@ -43,6 +44,9 @@ export const ExperienceSection = () => {
                       isCurrent && 'border-primary/40 bg-primary/[0.04] dark:bg-primary/[0.06]'
                     )}
                   >
+                    <div className="flex gap-4">
+                    <CompanyBadge name={t(exp.companyKey)} logo={exp.logo} />
+                    <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-1">
                       <h3 className="text-lg md:text-xl font-bold text-foreground">{t(exp.roleKey)}</h3>
                       {isCurrent && (
@@ -57,6 +61,8 @@ export const ExperienceSection = () => {
                       <span className="md:hidden text-text-tertiary">· {formatPeriod(exp, language, t('present'))}</span>
                     </div>
                     <p className="text-sm md:text-[0.95rem] leading-relaxed text-text-secondary">{t(exp.descKey)}</p>
+                    </div>
+                    </div>
                   </article>
                 </div>
               </ScrollReveal>

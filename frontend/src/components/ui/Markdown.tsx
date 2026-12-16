@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
+import { headingId } from '@/lib/markdown';
 
 // Inline `code` highlights
 const renderInline = (text: string) =>
@@ -61,6 +62,7 @@ export const Markdown = ({ text }: { text: string }) => {
   let inCode = false;
   let codeLanguage = '';
   let codeLines: string[] = [];
+  let headingIndex = 0; // same numbering as extractHeadings → the table of contents can link here
 
   text.split('\n').forEach((line, index) => {
     if (line.startsWith('```')) {
@@ -80,15 +82,17 @@ export const Markdown = ({ text }: { text: string }) => {
     }
 
     if (line.startsWith('### ')) {
+      const id = headingId(line.slice(4).trim(), headingIndex++);
       elements.push(
-        <h3 key={index} className="text-xl md:text-2xl font-bold text-foreground mt-8 mb-4 flex items-center gap-2">
+        <h3 key={index} id={id} className="scroll-mt-6 text-xl md:text-2xl font-bold text-foreground mt-8 mb-4 flex items-center gap-2">
           <span className="w-1.5 h-6 bg-primary rounded-full inline-block" aria-hidden="true" />
           {line.slice(4)}
         </h3>
       );
     } else if (line.startsWith('## ')) {
+      const id = headingId(line.slice(3).trim(), headingIndex++);
       elements.push(
-        <h2 key={index} className="text-2xl md:text-3xl font-extrabold text-foreground mt-10 mb-4">
+        <h2 key={index} id={id} className="scroll-mt-6 text-2xl md:text-3xl font-extrabold text-foreground mt-10 mb-4">
           {line.slice(3)}
         </h2>
       );

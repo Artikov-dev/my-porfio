@@ -1,12 +1,12 @@
 import React, { useCallback, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { useBlogs } from '@/hooks/useBlogs';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { useI18n } from '@/contexts/I18nContext';
 import { PageWrapper } from '@/components/Layout/PageWrapper';
 import { SEO } from '@/components/SEO/SEO';
-import { DEFAULT_BLOGS, BlogItem } from '@/lib/mockBlogs';
+import type { BlogItem } from '@/lib/mockBlogs';
 import { BlogModal } from '@/components/Blogs/BlogModal';
 import { optimizeImage } from '@/lib/utils';
 import { Clock, Eye, ArrowRight, BookOpen, Sparkles } from 'lucide-react';
@@ -18,23 +18,8 @@ export const Blogs = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const postId = searchParams.get('post');
 
-  const { data, isLoading } = useQuery({
-    queryKey: ['blogs'],
-    queryFn: async () => {
-      try {
-        const res = await api.get('/blogs', { timeout: 6000 });
-        if (res?.data?.data && Array.isArray(res.data.data) && res.data.data.length > 0) {
-          return res.data.data;
-        }
-        return DEFAULT_BLOGS;
-      } catch {
-        return DEFAULT_BLOGS;
-      }
-    },
-    staleTime: 1000 * 60 * 5,
-  });
+  const { blogs: displayBlogs, isLoading } = useBlogs();
 
-  const displayBlogs: BlogItem[] = (data && data.length > 0) ? data : DEFAULT_BLOGS;
 
   const selectedBlog = postId ? displayBlogs.find((b) => String(b.id) === postId) ?? null : null;
 
@@ -190,6 +175,8 @@ export const Blogs = () => {
       <BlogModal
         blog={selectedBlog}
         onClose={handleCloseBlog}
+        nextBlog={selectedBlog && displayBlogs.length > 1 ? displayBlogs[(displayBlogs.indexOf(selectedBlog) + 1) % displayBlogs.length] : null}
+        onOpenBlog={handleOpenBlog}
       />
     </PageWrapper>
   );

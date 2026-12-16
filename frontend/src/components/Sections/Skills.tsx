@@ -3,6 +3,7 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
+import { TechIcon } from '@/components/ui/TechIcon';
 
 // `percent` is only used to sort skills into three honest tiers — exact percentages
 // ("Tailwind 98%") don't measure anything a visitor can trust.
@@ -98,7 +99,7 @@ export const SkillsSection = () => {
                       const tier = tierOf(skill.percent);
                       return (
                         <li key={skill.name} className="flex items-center justify-between py-2.5 text-sm">
-                          <span className="font-medium text-foreground/90">{skill.name}</span>
+                          <span className="flex items-center gap-2.5 font-medium text-foreground/90"><TechIcon name={skill.name} />{skill.name}</span>
                           <span className="flex items-center gap-2">
                             <span className="sr-only">{t(tier.key)}</span>
                             <Dots filled={tier.dots} />

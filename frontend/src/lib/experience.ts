@@ -6,6 +6,8 @@ export interface ExperienceItem {
   start: string; // 'YYYY-MM' or 'YYYY'
   end: string | null | undefined; // null → still working there, undefined → single year
   descKey: string;
+  /** Optional company logo in /public (e.g. "/logos/anorbank.svg"); initials are shown otherwise */
+  logo?: string;
 }
 
 export const EXPERIENCE: ExperienceItem[] = [

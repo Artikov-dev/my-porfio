@@ -2,6 +2,7 @@ import React, { Suspense, useEffect, useRef, useState } from 'react';
 import { Play, Pause, Volume2, VolumeX, Music } from 'lucide-react';
 import type { YouTubeEvent, YouTubePlayer } from 'react-youtube';
 import { useI18n } from '@/contexts/I18nContext';
+import { setNowPlaying } from '@/lib/nowPlaying';
 
 // The YouTube iframe + API script is ~1MB; only load it once the user presses play
 const YouTube = React.lazy(() => import('react-youtube'));
@@ -84,9 +85,13 @@ export const MusicPlayer = () => {
     if (event.data === 1) {
       setIsPlaying(true);
       setPending(false);
+      // Track title for the footer's "Now playing"
+      const title = (event.target.getVideoData?.() as { title?: string } | undefined)?.title || null;
+      setNowPlaying({ playing: true, title });
     } else if (event.data === 2 || event.data === 0) {
       setIsPlaying(false);
       setPending(false);
+      setNowPlaying({ playing: false });
     }
   };
 

@@ -1,13 +1,48 @@
 import { GitHubCalendar } from 'react-github-calendar';
+import { useQuery } from '@tanstack/react-query';
+import { longestStreak, topLanguage, type Contribution } from '@/lib/githubStats';
+import { CountUp } from '@/components/ui/CountUp';
 import { ExternalLink, GitBranch } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 
+const USER = 'Artikov-dev';
+
+// Contribution count + streak (same public API the calendar uses) and the top repo language.
+// Any failure just hides the numbers — the calendar works on its own.
+const useGithubStats = () =>
+  useQuery({
+    queryKey: ['github-stats', USER],
+    staleTime: 1000 * 60 * 60,
+    retry: false,
+    queryFn: async () => {
+      const [contribRes, reposRes] = await Promise.allSettled([
+        fetch(`https://github-contributions-api.jogruber.de/v4/${USER}?y=last`).then((r) => (r.ok ? r.json() : null)),
+        fetch(`https://api.github.com/users/${USER}/repos?per_page=100`).then((r) => (r.ok ? r.json() : null)),
+      ]);
+      const contrib = contribRes.status === 'fulfilled' ? contribRes.value : null;
+      const repos = reposRes.status === 'fulfilled' && Array.isArray(reposRes.value) ? reposRes.value : null;
+      return {
+        total: typeof contrib?.total?.lastYear === 'number' ? (contrib.total.lastYear as number) : null,
+        streak: Array.isArray(contrib?.contributions) ? longestStreak(contrib.contributions as Contribution[]) : null,
+        language: repos ? topLanguage(repos) : null,
+      };
+    },
+  });
+
 export const GithubActivity = () => {
   const { theme } = useTheme();
   const { t } = useI18n();
+  const { data: stats } = useGithubStats();
+  const tiles = stats
+    ? [
+        { label: t('gh_contributions'), value: stats.total !== null ? String(stats.total) : null },
+        { label: t('gh_streak'), value: stats.streak !== null ? `${stats.streak}` : null },
+        { label: t('gh_language'), value: stats.language },
+      ].filter((tile) => tile.value)
+    : [];
 
   return (
     <section id="github" className="section">
@@ -46,6 +81,20 @@ export const GithubActivity = () => {
               <GitBranch size={16} aria-hidden="true" /> {t('github_follow')}
             </a>
           </div>
+
+          {tiles.length > 0 && (
+            <dl className="grid divide-x divide-border border-b border-border" style={{ gridTemplateColumns: `repeat(${tiles.length}, minmax(0, 1fr))` }}>
+              {tiles.map((tile) => (
+                <div key={tile.label} className="px-3 py-4 md:py-5 text-center">
+                  <dt className="sr-only">{tile.label}</dt>
+                  <dd className="text-xl md:text-2xl font-bold text-foreground">
+                    {/^\d+$/.test(tile.value!) ? <CountUp value={tile.value!} /> : tile.value}
+                  </dd>
+                  <dd className="text-[11px] md:text-xs text-text-secondary mt-0.5">{tile.label}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
 
           {/* Scrolls sideways on phones; the edge fade hints that there is more */}
           <div className="relative">

@@ -142,10 +142,45 @@
     contain-intrinsic-size: auto 900px;
   }
 
+  /* A soft divider above each home-page section (except the first one after the hero) */
+  .section:not(#about)::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 10%;
+    right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-border), transparent);
+  }
+
   /* Card surface shared by sections: visible in light mode, quiet in dark mode */
   .card {
     @apply rounded-2xl border border-border bg-surface/60 dark:bg-white/[0.02] shadow-[0_1px_2px_rgba(0,0,0,0.04),0_8px_24px_-12px_rgba(0,0,0,0.12)] dark:shadow-none;
   }
+}
+
+/* Hero (light mode): drifting colour blobs */
+@keyframes aurora {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.08); }
+  66% { transform: translate(-40px, 30px) scale(0.95); }
+}
+.aurora-blob {
+  animation: aurora 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Hero scroll hint: the dot inside the mouse outline */
+@keyframes scroll-dot {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(10px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+/* Footer "now playing" equaliser bars */
+@keyframes eq {
+  0%, 100% { height: 30%; }
+  50% { height: 100%; }
 }
 
 /* View Transitions for Dark/Light mode toggle */
