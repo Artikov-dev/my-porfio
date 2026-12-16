@@ -3,7 +3,7 @@ import { Home, User, FolderGit2, Briefcase, Mail } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useI18n } from '@/contexts/I18nContext';
 import { useSound } from '@/hooks/useSound';
-import { cn } from '@/lib/utils';
+import { cn, scrollToSection } from '@/lib/utils';
 
 const navItems = [
   { id: 'home', icon: Home, labelKey: 'home' },
@@ -56,7 +56,7 @@ export const FloatingNav = () => {
     } else {
       const el = document.getElementById(id);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        scrollToSection(id);
       }
     }
   };

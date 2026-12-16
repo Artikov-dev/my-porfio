@@ -408,7 +408,7 @@ export const CommandPalette = () => {
                     }}
                     className={`w-full flex items-center justify-between px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 ${
                       isSelected
-                        ? 'bg-primary text-white shadow-md'
+                        ? 'bg-primary text-accent-contrast shadow-md'
                         : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground'
                     }`}
                   >

@@ -29,15 +29,16 @@ const collect = (file, seen) => {
 
 const html = readFileSync(join(DIST, 'index.html'), 'utf8');
 const entry = html.match(/<script[^>]+src="\/assets\/([^"]+\.js)"/)?.[1];
+// The home page is bundled into the entry now; a separate Home chunk is still counted if it returns
 const homeChunk = readdirSync(ASSETS).find((f) => /^Home-[\w-]+\.js$/.test(f));
-if (!entry || !homeChunk) {
-  console.error('Could not find entry or Home chunk in dist/');
+if (!entry) {
+  console.error('Could not find the entry script in dist/');
   process.exit(1);
 }
 
 const files = new Set();
 collect(entry, files);
-collect(homeChunk, files);
+if (homeChunk) collect(homeChunk, files);
 for (const m of html.matchAll(/href="\/assets\/([^"]+\.css)"/g)) files.add(m[1]);
 
 let total = 0;

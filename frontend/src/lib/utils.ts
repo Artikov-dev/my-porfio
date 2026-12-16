@@ -29,3 +29,19 @@ export function optimizeImage(url: string | undefined | null, width: number): st
     return url;
   }
 }
+
+// Smooth-scroll to a home-page section. Sections use `content-visibility: auto`, so the ones
+// in between are only estimated until rendered and the first jump can land a bit off —
+// once scrolling settles, correct it with a second, short scroll.
+export function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth' });
+  window.setTimeout(() => {
+    const target = document.getElementById(id);
+    const offset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    if (target && Math.abs(target.getBoundingClientRect().top - offset) > 8) {
+      target.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, 900);
+}

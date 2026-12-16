@@ -241,7 +241,7 @@ export const LiveChat = () => {
                     <div 
                       className={`max-w-[80%] rounded-2xl px-4 py-2 text-sm ${
                         msg.sender === 'user' 
-                          ? 'bg-primary text-white rounded-br-sm' 
+                          ? 'bg-primary text-accent-contrast rounded-br-sm' 
                           : 'bg-foreground/10 text-foreground rounded-bl-sm border border-white/5'
                       }`}
                     >
@@ -272,7 +272,7 @@ export const LiveChat = () => {
                     type="submit"
                     aria-label={t('chat_send')}
                     disabled={!input.trim()}
-                    className="p-2 bg-primary text-white rounded-full hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="p-2 bg-primary text-accent-contrast rounded-full hover:bg-accent-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <Send className="w-4 h-4" />
                   </button>
@@ -288,7 +288,7 @@ export const LiveChat = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-label={isOpen ? t('chat_close') : t('chat_open')}
         aria-expanded={isOpen}
-        className="w-12 h-12 md:w-14 md:h-14 bg-primary text-white rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(94,142,203,0.35)] hover:scale-105 hover:shadow-[0_0_30px_rgba(94,142,203,0.55)] transition-all duration-300"
+        className="w-12 h-12 md:w-14 md:h-14 bg-primary text-accent-contrast rounded-full flex items-center justify-center shadow-[0_0_20px_rgba(94,142,203,0.35)] hover:scale-105 hover:shadow-[0_0_30px_rgba(94,142,203,0.55)] transition-all duration-300"
       >
         {isOpen ? <X className="w-5 h-5 md:w-6 md:h-6" /> : <MessageCircle className="w-5 h-5 md:w-6 md:h-6" />}
       </button>

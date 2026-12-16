@@ -51,7 +51,7 @@ export const Footer = () => {
           <h2 className="text-3xl md:text-4xl font-bold text-foreground max-w-xl">{t('footer_cta')}</h2>
           <Link
             to="/#contact"
-            className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/25 hover:bg-primary/90 transition-colors self-start md:self-auto"
+            className="group inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-primary text-accent-contrast font-semibold shadow-lg shadow-primary/25 hover:bg-primary/90 transition-colors self-start md:self-auto"
           >
             {t('footer_cta_btn')}
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

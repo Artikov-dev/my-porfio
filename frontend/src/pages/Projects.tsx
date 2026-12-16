@@ -30,7 +30,7 @@ export const Projects = () => {
     cn(
       'inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full border text-sm font-medium transition-colors',
       selected
-        ? 'bg-primary text-white border-primary'
+        ? 'bg-primary text-accent-contrast border-primary'
         : 'border-border text-text-secondary hover:text-foreground hover:border-foreground/30'
     );
 

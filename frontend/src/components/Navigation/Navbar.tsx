@@ -4,7 +4,7 @@ import { useI18n } from '@/contexts/I18nContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { Sun, Moon, Menu, X, Volume2, VolumeX, Command } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn, scrollToSection } from '@/lib/utils';
 import { setUiSounds, useSound, useUiSounds } from '@/hooks/useSound';
 
 type NavLink = { nameKey: string; href: string; section?: string; route?: string };
@@ -86,7 +86,7 @@ export const Navbar = () => {
     setIsOpen(false);
     if (!link.route && isHome && link.section) {
       e.preventDefault();
-      document.getElementById(link.section)?.scrollIntoView({ behavior: 'smooth' });
+      scrollToSection(link.section);
       history.replaceState(null, '', `#${link.section}`);
     }
   };
@@ -173,10 +173,11 @@ export const Navbar = () => {
                 onClick={() => { playClick(); setLanguage(code); }}
                 onMouseEnter={playHover}
                 aria-pressed={language === code}
-                aria-label={label}
+                aria-label={`${code.toUpperCase()} — ${label}`}
+                    lang={code}
                 className={cn(
                   'px-2.5 py-1 text-xs font-semibold rounded-full uppercase transition-all',
-                  language === code ? 'bg-primary text-white shadow-sm' : 'text-foreground/60 hover:text-foreground'
+                  language === code ? 'bg-primary text-accent-contrast shadow-sm' : 'text-foreground/60 hover:text-foreground'
                 )}
               >
                 {code}
@@ -258,10 +259,11 @@ export const Navbar = () => {
                     type="button"
                     onClick={() => { playClick(); setLanguage(code); }}
                     aria-pressed={language === code}
-                    aria-label={label}
+                    aria-label={`${code.toUpperCase()} — ${label}`}
+                    lang={code}
                     className={cn(
                       'h-11 min-w-11 px-3 text-sm font-semibold rounded-xl uppercase transition-all',
-                      language === code ? 'bg-primary text-white' : 'bg-foreground/5 text-foreground hover:bg-foreground/10'
+                      language === code ? 'bg-primary text-accent-contrast' : 'bg-foreground/5 text-foreground hover:bg-foreground/10'
                     )}
                   >
                     {code}

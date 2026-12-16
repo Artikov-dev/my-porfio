@@ -10,13 +10,13 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Download, FileText, MapPin } from 'lucide-react';
 import { currentRoles, yearsOfExperience, companyCount } from '@/lib/experience';
 import { useProjects } from '@/hooks/useProjects';
-import { FluidBackground } from './FluidBackground';
 import { TextReveal } from '@/components/ui/TextReveal';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Typewriter } from '@/components/ui/Typewriter';
 
-// Starfield pulls in three.js + R3F (~280KB gzip); load it after first paint
+// Decorative backdrops: loaded once the browser is idle, after the first paint
 const Starfield = React.lazy(() => import('./Starfield').then(m => ({ default: m.Starfield })));
+const FluidBackground = React.lazy(() => import('./FluidBackground').then(m => ({ default: m.FluidBackground })));
 
 // The fluid sim only reacts to a hovering mouse. On touch screens it never receives input
 // (pointer-events are off there) yet still ran its full simulation every frame, draining
@@ -37,6 +37,15 @@ export const ParallaxHero = () => {
   const { theme } = useTheme();
   const idle = useIdle();
   const reduceMotion = useReducedMotion();
+  // The fluid sim only reacts to the mouse, so it starts on the first mouse move: until then it
+  // would just be an empty canvas whose WebGL setup (~0.5s of main-thread work) delays the page
+  const [fluidArmed, setFluidArmed] = React.useState(false);
+  React.useEffect(() => {
+    if (!canRunFluid || reduceMotion) return;
+    const arm = () => setFluidArmed(true);
+    window.addEventListener('pointermove', arm, { once: true, passive: true });
+    return () => window.removeEventListener('pointermove', arm);
+  }, [canRunFluid, reduceMotion]);
   const { projects } = useProjects();
   const current = currentRoles();
   // Same role at several places → "Teacher · A · B"; different roles → "Role A · A" (first one)
@@ -60,7 +69,11 @@ export const ParallaxHero = () => {
   return (
     <div className="relative min-h-[100svh] flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-black transition-colors duration-300">
       {/* 3D WebGL Fluid Background Scene */}
-      {!reduceMotion && canRunFluid && <FluidBackground />}
+      {fluidArmed && (
+        <Suspense fallback={null}>
+          <FluidBackground />
+        </Suspense>
+      )}
 
       {/* Brilliant Stars Overlay (dark mode only — it's hidden in light mode anyway) */}
       {idle && theme === 'dark' && !reduceMotion && (
@@ -135,7 +148,7 @@ export const ParallaxHero = () => {
           </h1>
 
           {/* Short rotating phrases only — the long paragraph used to be typed out over ~16s */}
-          <div className="h-7 mb-4 font-mono text-sm md:text-base text-primary font-semibold flex items-center justify-center" aria-hidden="true">
+          <div className="h-7 mb-4 font-mono text-xs sm:text-sm md:text-base text-primary font-semibold flex items-center justify-center max-w-full overflow-hidden" aria-hidden="true">
             <span className="text-text-tertiary mr-2">&gt;</span>
             <Typewriter
               words={[t('hero_tw1'), t('hero_tw2'), t('hero_tw3')]}

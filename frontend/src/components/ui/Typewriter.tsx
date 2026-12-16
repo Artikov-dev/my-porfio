@@ -49,10 +49,19 @@ export const Typewriter: React.FC<TypewriterProps> = ({
     return () => clearTimeout(timer);
   }, [currentText, isDeleting, currentWordIndex, words, loop, typingSpeed, deletingSpeed, delayBetweenWords]);
 
+  // The box is as wide as the longest phrase (an invisible copy reserves the space) and the
+  // typed text starts at its left edge. Centred text that grew letter by letter used to move
+  // on every keystroke — Lighthouse counted each one as a layout shift.
+  const longest = words.reduce((a, b) => (b.length > a.length ? b : a), '');
   return (
-    <span className={`inline-flex items-center ${className}`}>
-      {currentText}
-      <span className="animate-pulse border-r-4 border-primary ml-1 h-[1em]">&nbsp;</span>
+    <span className={`inline-grid ${className}`}>
+      <span className="invisible col-start-1 row-start-1 whitespace-nowrap pr-3" aria-hidden="true">
+        {longest}
+      </span>
+      <span className="col-start-1 row-start-1 inline-flex items-center whitespace-nowrap text-left">
+        {currentText}
+        <span className="animate-pulse border-r-2 border-primary ml-0.5 h-[1em]" aria-hidden="true" />
+      </span>
     </span>
   );
 };

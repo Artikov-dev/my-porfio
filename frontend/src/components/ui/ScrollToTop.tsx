@@ -1,3 +1,4 @@
+import { scrollToSection } from '@/lib/utils';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -14,7 +15,7 @@ export const ScrollToTop = () => {
         const element = document.getElementById(id);
         if (element) {
           clearInterval(timer);
-          element.scrollIntoView({ behavior: 'smooth' });
+          scrollToSection(element.id);
         } else if (++attempts > 40) {
           clearInterval(timer); // give up after ~4s
         }

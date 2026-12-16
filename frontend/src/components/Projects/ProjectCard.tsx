@@ -28,6 +28,9 @@ export const ProjectCard = ({ project, featured = false, className }: ProjectCar
       <div className={cn('relative overflow-hidden bg-surface shrink-0', featured ? 'h-56 md:h-auto md:w-[55%] md:min-h-[340px]' : 'h-48')}>
         <img
           src={optimizeImage(project.image_url, featured ? 1200 : 800)}
+          // Phones get a 400–800px image instead of the desktop size
+          srcSet={[400, 800, 1200].map((w) => `${optimizeImage(project.image_url, w)} ${w}w`).join(', ')}
+          sizes={featured ? '(min-width: 768px) 55vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 768px) 50vw, 85vw'}
           alt=""
           loading="lazy"
           decoding="async"
@@ -73,7 +76,7 @@ export const ProjectCard = ({ project, featured = false, className }: ProjectCar
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => trackProjectView(project.id)}
-              className="relative z-10 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-primary text-white text-sm font-semibold whitespace-nowrap hover:bg-primary/90 transition-colors"
+              className="relative z-10 inline-flex items-center gap-1.5 h-10 px-3.5 rounded-lg bg-primary text-accent-contrast text-sm font-semibold whitespace-nowrap hover:bg-primary/90 transition-colors"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
               {t('view_online')}

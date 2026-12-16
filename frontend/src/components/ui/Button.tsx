@@ -12,7 +12,7 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 const baseStyles = 'inline-flex items-center justify-center px-4 py-2 text-sm font-medium transition-all focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none rounded-md cursor-pointer';
 
 const variants: Record<ButtonVariant, string> = {
-  solid: 'bg-primary text-white hover:bg-primary/90 focus:ring-primary shadow-lg shadow-primary/30',
+  solid: 'bg-primary text-accent-contrast hover:bg-primary/90 focus:ring-primary shadow-lg shadow-primary/30',
   outline: 'border border-border text-foreground dark:text-white hover:bg-foreground/5 focus:ring-white/20',
   ghost: 'text-foreground dark:text-white hover:bg-foreground/10 focus:ring-white/20'
 };

@@ -9,6 +9,10 @@ import { Spotlight } from '@/components/ui/Spotlight';
 import { MusicPlayer } from '@/components/ui/MusicPlayer';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 
+// The home page is the landing page and holds the LCP element: bundle it with the app
+// instead of fetching it as a second chunk after the main bundle
+import { Home } from '@/pages/Home';
+
 // Layout & Core
 import { ProtectedRoute } from '@/components/Auth/ProtectedRoute';
 import { useAnalytics } from '@/hooks/useAnalytics';
@@ -23,7 +27,7 @@ const LiveChat = React.lazy(() => import('@/components/ui/LiveChat').then(m => (
 const MatrixRain = React.lazy(() => import('@/components/Terminal/MatrixRain').then(m => ({ default: m.MatrixRain })));
 
 // Lazy loaded Pages
-const Home = React.lazy(() => import('@/pages/Home').then(m => ({ default: m.Home })));
+
 const Projects = React.lazy(() => import('@/pages/Projects').then(m => ({ default: m.Projects })));
 const ProjectDetail = React.lazy(() => import('@/pages/ProjectDetail').then(m => ({ default: m.ProjectDetail })));
 const Blogs = React.lazy(() => import('@/pages/Blogs').then(m => ({ default: m.Blogs })));
@@ -101,7 +105,9 @@ function App() {
       
       {!hidePublicUI && <Navbar />}
 
-      <div className="flex-1">
+      {/* At least a screen tall, so the footer starts off-screen and doesn't jump down
+          (a layout shift) when a lazy page finishes loading */}
+      <div className="flex-1 min-h-[100svh]">
         <AnimatePresence mode="wait">
           <Suspense fallback={<PageLoader />}>
             <Routes location={location} key={location.pathname}>

@@ -173,7 +173,7 @@ export const MusicPlayer = () => {
           relative flex items-center justify-center w-11 h-11 lg:w-12 lg:h-12 rounded-full 
           shadow-lg backdrop-blur-md border border-border
           transition-all duration-300 z-10
-          ${isPlaying ? 'bg-primary text-white' : busy ? 'bg-primary/60 text-white animate-pulse' : 'bg-background/80 text-primary hover:bg-primary/10'}
+          ${isPlaying ? 'bg-primary text-accent-contrast' : busy ? 'bg-primary/60 text-accent-contrast animate-pulse' : 'bg-background/80 text-primary hover:bg-primary/10'}
         `}
       >
         <Music size={18} className={isPlaying ? 'animate-spin-slow' : ''} />

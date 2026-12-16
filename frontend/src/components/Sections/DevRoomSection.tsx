@@ -322,7 +322,7 @@ export const DevRoomSection: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setUserLoaded(true)}
-                className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-primary text-white font-semibold shadow-lg shadow-primary/30"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-primary text-accent-contrast font-semibold shadow-lg shadow-primary/30"
               >
                 {t('workspace_load')}
               </button>
@@ -355,7 +355,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'orbit' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Full 3D Overview"
@@ -367,7 +367,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'monitor' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Ultra-wide Monitor Focus"
@@ -379,7 +379,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'pc' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="PC Rig Showcase"
@@ -391,7 +391,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'cat' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Cozy Sleeping Cyber Cat"
@@ -403,7 +403,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'lamp' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Desk ScreenBar & Lamp"
@@ -415,7 +415,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'window' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Cyber City Skyline Window"
@@ -427,7 +427,7 @@ export const DevRoomSection: React.FC = () => {
                 onMouseEnter={playHover}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap ${
                   cameraPreset === 'cozy' 
-                    ? 'bg-primary text-white shadow-md' 
+                    ? 'bg-primary text-accent-contrast shadow-md' 
                     : 'text-foreground/60 hover:text-foreground'
                 }`}
                 title="Coffee & Books Corner"

@@ -135,6 +135,11 @@
   /* One rhythm for every home-page section */
   .section {
     @apply relative mx-auto w-full max-w-6xl px-5 md:px-8 py-16 md:py-24;
+    /* Off-screen sections skip style/layout/paint until they come near the viewport — the
+       long home page was spending ~1.6s in layout on a mid-range phone. The intrinsic size is
+       a placeholder height that the browser replaces with the real one once rendered. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
   }
 
   /* Card surface shared by sections: visible in light mode, quiet in dark mode */
