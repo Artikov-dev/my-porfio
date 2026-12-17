@@ -1,5 +1,5 @@
-// Single source for work history: the Experience section and the terminal's `resume` command
-// both read it, so the two can't drift apart (the terminal used to claim "2023 – Present").
+// Single source for work history: the Experience section, the hero/About "currently" lines and
+// the CV (lib/cvModel.ts) all read it, so they can't drift apart.
 export interface ExperienceItem {
   roleKey: string;
   companyKey: string;

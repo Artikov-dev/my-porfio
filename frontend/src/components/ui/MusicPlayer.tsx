@@ -186,12 +186,7 @@ export const MusicPlayer = () => {
           <span className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border-2 border-white dark:border-slate-900"></span>
         )}
       </button>
-      
-      <style>{`
-        .animate-spin-slow {
-          animation: spin 4s linear infinite;
-        }
-      `}</style>
+
     </div>
   );
 };

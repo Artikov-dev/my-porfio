@@ -1,11 +1,9 @@
 import React, { Suspense } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { AnimatePresence } from 'framer-motion';
 import { FloatingNav } from '@/components/Navigation/FloatingNav';
 import { LiveStatus } from '@/components/ui/LiveStatus';
 import { Navbar } from '@/components/Navigation/Navbar';
 import { Footer } from '@/components/Navigation/Footer';
-import { Spotlight } from '@/components/ui/Spotlight';
 import { MusicPlayer } from '@/components/ui/MusicPlayer';
 import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import { BackToTop, ScrollProgress } from '@/components/ui/PageChrome';
@@ -21,11 +19,8 @@ import { useIdle } from '@/hooks/useIdle';
 import { isTypingTarget } from '@/lib/utils';
 
 // Overlays nobody needs for the first paint — mounted once the browser is idle.
-// (Terminal / CommandPalette register their own keyboard shortcuts on mount.)
-const CommandPalette = React.lazy(() => import('@/components/CommandPalette').then(m => ({ default: m.CommandPalette })));
-const TerminalOverlay = React.lazy(() => import('@/components/Terminal/TerminalOverlay').then(m => ({ default: m.TerminalOverlay })));
 const LiveChat = React.lazy(() => import('@/components/ui/LiveChat').then(m => ({ default: m.LiveChat })));
-const MatrixRain = React.lazy(() => import('@/components/Terminal/MatrixRain').then(m => ({ default: m.MatrixRain })));
+const MatrixRain = React.lazy(() => import('@/components/Effects/MatrixRain').then(m => ({ default: m.MatrixRain })));
 
 // Lazy loaded Pages
 
@@ -89,11 +84,8 @@ function App() {
       {idle && (
         <Suspense fallback={null}>
           {!hidePublicUI && <LiveChat />}
-          {!isAdminRoute && <CommandPalette />}
-          {!isAdminRoute && <TerminalOverlay />}
         </Suspense>
       )}
-      {!hidePublicUI && <Spotlight />}
       {!hidePublicUI && <ScrollProgress />}
       {!hidePublicUI && <BackToTop />}
       {!hidePublicUI && (
@@ -111,7 +103,8 @@ function App() {
       {/* At least a screen tall, so the footer starts off-screen and doesn't jump down
           (a layout shift) when a lazy page finishes loading */}
       <div className="flex-1 min-h-[100svh]">
-        <AnimatePresence mode="wait">
+        {/* No exit animation between pages: the next page appears at once (with its own short
+            fade-in), which also lets the browser morph shared images between pages (View Transitions) */}
           <Suspense fallback={<PageLoader />}>
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={<Home />} />
@@ -141,7 +134,6 @@ function App() {
               </Route>
             </Routes>
           </Suspense>
-        </AnimatePresence>
       </div>
 
       {!hidePublicUI && <Footer />}

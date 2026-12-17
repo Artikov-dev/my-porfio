@@ -1,6 +1,8 @@
 import React from 'react';
 import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
+import { transition } from '@/lib/motion';
 
 interface SectionHeaderProps {
   eyebrow?: string;
@@ -23,7 +25,15 @@ export const SectionHeader = ({ eyebrow, title, description, align = 'left', act
       <div className={cn('flex flex-col gap-3', align === 'center' && 'items-center')}>
         {eyebrow && (
           <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            <span className="h-px w-6 bg-primary/60" aria-hidden="true" />
+            {/* The little line grows in when the header scrolls into view */}
+            <motion.span
+              className="h-px w-6 bg-primary/60 origin-left"
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: true }}
+              transition={transition('slow', 0.2)}
+              aria-hidden="true"
+            />
             {eyebrow}
           </span>
         )}

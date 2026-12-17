@@ -8,6 +8,7 @@ import { ProjectCard } from '@/components/Projects/ProjectCard';
 import { useI18n } from '@/contexts/I18nContext';
 import { useProjects } from '@/hooks/useProjects';
 import { cn } from '@/lib/utils';
+import { STAGGER } from '@/lib/motion';
 
 const AllProjectsLink = ({ label }: { label: string }) => (
   <Link
@@ -64,7 +65,7 @@ export const ProjectsPreviewSection = () => {
       ) : (
         <div className="flex flex-col gap-5">
           {featured && (
-            <ScrollReveal>
+            <ScrollReveal variant="scale">
               <ProjectCard project={featured} featured />
             </ScrollReveal>
           )}
@@ -76,7 +77,7 @@ export const ProjectsPreviewSection = () => {
                 className="no-scrollbar flex gap-4 overflow-x-auto snap-x snap-mandatory -mx-5 px-5 pb-2 md:mx-0 md:px-0 md:pb-0 md:grid md:grid-cols-2 lg:grid-cols-3 md:gap-5 md:overflow-visible"
               >
                 {others.map((project, index) => (
-                  <ScrollReveal key={project.id} delay={0.1 + index * 0.08} className="w-[85%] sm:w-[60%] shrink-0 snap-center md:w-auto">
+                  <ScrollReveal key={project.id} delay={0.15 + index * STAGGER} className="w-[85%] sm:w-[60%] shrink-0 snap-center md:w-auto">
                     <ProjectCard project={project} />
                   </ScrollReveal>
                 ))}

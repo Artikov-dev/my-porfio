@@ -8,6 +8,7 @@ import { BlogItem } from '@/lib/mockBlogs';
 import { optimizeImage } from '@/lib/utils';
 import { Markdown } from '@/components/ui/Markdown';
 import { extractHeadings } from '@/lib/markdown';
+import { transition } from '@/lib/motion';
 
 interface BlogModalProps {
   blog: BlogItem | null;
@@ -133,7 +134,7 @@ export const BlogModal: React.FC<BlogModalProps> = ({ blog, onClose, nextBlog, o
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
-          transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+          transition={transition('base')}
           ref={dialogRef}
           role="dialog"
           aria-modal="true"

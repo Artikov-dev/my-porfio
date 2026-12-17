@@ -16,6 +16,8 @@ import { TextReveal } from '@/components/ui/TextReveal';
 import { Magnetic } from '@/components/ui/Magnetic';
 import { Typewriter } from '@/components/ui/Typewriter';
 import { CountUp } from '@/components/ui/CountUp';
+import { EASE_IN_OUT, staggerContainer, transition } from '@/lib/motion';
+import type { Variants } from 'framer-motion';
 
 // Decorative backdrops: loaded once the browser is idle, after the first paint
 const Starfield = React.lazy(() => import('./Starfield').then(m => ({ default: m.Starfield })));
@@ -67,8 +69,41 @@ export const ParallaxHero = () => {
   const yOffset = useTransform(y, (v) => (v - window.innerHeight / 2) / 40);
   const badgesX = useSpring(useTransform(xOffset, (v) => -v * 0.8), { stiffness: 100, damping: 20 });
   const badgesY = useSpring(useTransform(yOffset, (v) => -v * 0.8), { stiffness: 100, damping: 20 });
-  const contentX = useSpring(useTransform(xOffset, (v) => -v * 0.5), { stiffness: 150, damping: 15, mass: 0.1 });
-  const contentY = useSpring(useTransform(yOffset, (v) => -v * 0.5), { stiffness: 150, damping: 15, mass: 0.1 });
+
+  // Entrance choreography: each block arrives after the previous one (stagger set on the parent).
+  // `rise` moves without fading — the title and lead text are the LCP candidates, and text at
+  // opacity 0 doesn't count as painted.
+  const item: Variants = {
+    hidden: { opacity: 0, y: 16 },
+    visible: { opacity: 1, y: 0, transition: transition('slow') },
+  };
+  const rise: Variants = {
+    hidden: { y: 16 },
+    visible: { y: 0, transition: transition('slow') },
+  };
+
+  // Scrolling away: the hero content fades and drifts up (a scroll listener writing one style)
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (reduceMotion) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const el = contentRef.current;
+      if (!el) return;
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.7)));
+      el.style.opacity = String(1 - p * 0.85);
+      el.style.transform = p ? `translate3d(0, ${-p * 60}px, 0) scale(${1 - p * 0.04})` : '';
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [reduceMotion]);
 
   return (
     <div className="relative min-h-[100svh] flex items-center justify-center overflow-hidden bg-slate-50 dark:bg-black transition-colors duration-300">
@@ -121,27 +156,23 @@ export const ParallaxHero = () => {
           <motion.div
             key={badge.label}
             className={`absolute ${badge.pos} px-3.5 py-1.5 rounded-lg dark:bg-white/[0.04] bg-white/70 border dark:border-white/10 border-slate-900/10 backdrop-blur-md text-primary font-mono text-sm font-semibold`}
-            animate={{ y: [0, -12, 0] }}
-            transition={{ duration: badge.dur, repeat: Infinity, ease: 'easeInOut', delay: badge.delay }}
+            animate={{ y: [0, -8, 0] }}
+            transition={{ duration: badge.dur + 2, repeat: Infinity, ease: EASE_IN_OUT, delay: badge.delay }}
           >
             {badge.label}
           </motion.div>
         ))}
       </motion.div>
 
-      <motion.div
-        className="relative z-10 text-center px-5 pt-24 pb-16 pointer-events-none w-full max-w-4xl"
-        style={{ x: contentX, y: contentY }}
-      >
-        {/* No opacity fade here: it would hide the title (the LCP element) — see TextReveal */}
+      <div ref={contentRef} className="relative z-10 text-center px-5 pt-24 pb-16 pointer-events-none w-full max-w-4xl will-change-transform">
         <motion.div
-          initial={{ y: 20 }}
-          animate={{ y: 0 }}
-          transition={{ duration: 0.8 }}
+          variants={staggerContainer(0.12, 0.05)}
+          initial="hidden"
+          animate="visible"
           className="pointer-events-auto flex flex-col items-center"
         >
           {/* Where I am and what I'm doing now */}
-          <div className="mb-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-background/60 backdrop-blur-md px-4 py-1.5 text-xs sm:text-sm text-text-secondary">
+          <motion.div variants={item} className="mb-6 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-full border border-border bg-background/60 backdrop-blur-md px-4 py-1.5 text-xs sm:text-sm text-text-secondary">
             <span className="inline-flex items-center gap-1.5">
               <MapPin className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
               {t('hero_location')}
@@ -154,13 +185,13 @@ export const ParallaxHero = () => {
                 </span>
               </>
             )}
-          </div>
+          </motion.div>
 
           <h1 className="text-[2.6rem] leading-[1.05] sm:text-6xl md:text-7xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-5 flex flex-col items-center gap-1">
             {/* The name is part of the main heading — it's what people search for */}
             {/* Hover the name to see the full one. "Roma Artikov" stays the real text (search engines,
                 screen readers); the full name is a visual overlay */}
-            <span className="group/name relative mx-auto mb-2 grid w-fit cursor-default text-base sm:text-lg md:text-xl font-semibold tracking-normal text-slate-600 dark:text-slate-300">
+            <motion.span variants={item} className="group/name relative mx-auto mb-2 grid w-fit cursor-default text-base sm:text-lg md:text-xl font-semibold tracking-normal text-slate-600 dark:text-slate-300">
               <span className="col-start-1 row-start-1 transition-all duration-300 group-hover/name:opacity-0 group-hover/name:-translate-y-1">
                 Roma Artikov
               </span>
@@ -170,13 +201,13 @@ export const ParallaxHero = () => {
               >
                 Ro'zimuhammad Artikov
               </span>
-            </span>{' '}
-            <TextReveal text={t('hero_title1')} />{' '}
-            <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover pb-1" delay={0.5} />
+            </motion.span>{' '}
+            <TextReveal text={t('hero_title1')} delay={0.2} />{' '}
+            <TextReveal text={t('hero_title2')} className="text-transparent bg-clip-text bg-gradient-to-r from-primary to-accent-hover pb-1" delay={0.45} />
           </h1>
 
           {/* Short rotating phrases only — the long paragraph used to be typed out over ~16s */}
-          <div className="h-7 mb-4 font-mono text-xs sm:text-sm md:text-base text-primary font-semibold flex items-center justify-center max-w-full overflow-hidden" aria-hidden="true">
+          <motion.div variants={item} className="h-7 mb-4 font-mono text-xs sm:text-sm md:text-base text-primary font-semibold flex items-center justify-center max-w-full overflow-hidden" aria-hidden="true">
             <span className="text-text-tertiary mr-2">&gt;</span>
             <Typewriter
               words={[t('hero_tw1'), t('hero_tw2'), t('hero_tw3')]}
@@ -184,17 +215,15 @@ export const ParallaxHero = () => {
               deletingSpeed={30}
               delayBetweenWords={2200}
             />
-          </div>
+          </motion.div>
 
-          <p className="max-w-2xl mx-auto text-base md:text-lg leading-relaxed text-slate-600 dark:text-slate-300 mb-9">
+          <motion.p variants={rise} className="max-w-2xl mx-auto text-base md:text-lg leading-relaxed text-slate-600 dark:text-slate-300 mb-9">
             {t('hero_lead')}
-          </p>
+          </motion.p>
 
           <motion.div
             className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 w-full sm:w-auto"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9, duration: 0.5 }}
+            variants={item}
           >
             <Link to="/projects" className="w-full sm:w-auto rounded-xl">
               <Magnetic className="block sm:inline-block">
@@ -228,20 +257,18 @@ export const ParallaxHero = () => {
           {/* Numbers computed from the data (experience list, project list) */}
           <motion.dl
             className="mt-12 grid grid-cols-3 w-full max-w-lg divide-x divide-border rounded-2xl border border-border bg-background/50 backdrop-blur-md"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 1.1, duration: 0.5 }}
+            variants={item}
           >
             {stats.map((stat) => (
               <div key={stat.label} className="px-3 py-4 flex flex-col items-center gap-1">
                 <dt className="sr-only">{stat.label}</dt>
-                <dd className="text-2xl md:text-3xl font-bold text-foreground"><CountUp value={stat.value} delay={1.1} /></dd>
+                <dd className="text-2xl md:text-3xl font-bold text-foreground"><CountUp value={stat.value} delay={0.9} /></dd>
                 <dd className="text-[11px] md:text-xs leading-tight text-text-secondary">{stat.label}</dd>
               </div>
             ))}
           </motion.dl>
         </motion.div>
-      </motion.div>
+      </div>
 
       {/* "There's more below" */}
       <motion.a
@@ -252,7 +279,7 @@ export const ParallaxHero = () => {
         }}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.8, duration: 0.6 }}
+        transition={transition('slow', 1.4)}
         className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1 text-xs text-text-tertiary hover:text-primary transition-colors"
         aria-label={t('about')}
       >

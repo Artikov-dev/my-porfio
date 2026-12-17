@@ -11,7 +11,6 @@ Welcome to the repository of my personal portfolio and interactive digital resum
 This portfolio goes beyond a static HTML page. It includes enterprise-grade features:
 
 - 🧊 **3D WebGL Hero Section:** An interactive, floating geometric core built with `Three.js` (`@react-three/fiber`) that reacts to mouse movements.
-- 👨‍💻 **Hidden Hacker Terminal:** Press `` ` `` or `~` anywhere on the site to drop down a custom-built Linux-style terminal. Execute commands like `whoami`, `projects`, and `skills` directly in the browser!
 - 💬 **Two-Way Real-Time Live Chat:** A fully functional, session-based customer support chat widget using **Socket.io**. Visitors can chat with me in real-time, and I can reply instantly from a secured Admin Dashboard.
 - 🌍 **Deep i18n Localization:** The public site is fully localized in English, Uzbek, and Russian via a Context API dictionary (the private admin panel is English-only).
 - 🔐 **Secure Admin Dashboard:** A protected admin panel (password + TOTP 2FA, revocable sessions) with full CRUD operations for managing projects, reading contact messages, and replying to live chats.

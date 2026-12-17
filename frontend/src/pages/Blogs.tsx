@@ -11,6 +11,7 @@ import { BlogModal } from '@/components/Blogs/BlogModal';
 import { optimizeImage } from '@/lib/utils';
 import { Clock, Eye, ArrowRight, BookOpen, Sparkles } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { STAGGER, transition } from '@/lib/motion';
 
 export const Blogs = () => {
   const { t, language } = useI18n();
@@ -99,14 +100,14 @@ export const Blogs = () => {
                     key={blog.id} 
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: index * 0.1, duration: 0.5 }}
+                    transition={transition('slow', Math.min(index * STAGGER, 0.4))}
                     onClick={() => handleOpenBlog(blog)}
                     className="group glass p-5 sm:p-6 rounded-2xl flex flex-col sm:flex-row gap-6 border border-border hover:border-primary/50 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-2xl hover:shadow-primary/5 hover:-translate-y-1"
                   >
                     {/* Thumbnail */}
                     <div className="relative w-full h-48 sm:w-56 sm:h-40 rounded-xl overflow-hidden flex-shrink-0 bg-foreground/5">
                       <div 
-                        className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-500" 
+                        className="w-full h-full bg-cover bg-center group-hover:scale-105 transition-transform duration-600" 
                         style={{ backgroundImage: `url(${optimizeImage(blog.image_url, 600)})`}}
                       />
                       <div className="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors" />

@@ -2,10 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useI18n } from '@/contexts/I18nContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { Sun, Moon, Menu, X, Volume2, VolumeX, Command } from 'lucide-react';
+import { Sun, Moon, Menu, X, Volume2, VolumeX } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn, scrollToSection } from '@/lib/utils';
 import { setUiSounds, useSound, useUiSounds } from '@/hooks/useSound';
+import { SPRING, transition } from '@/lib/motion';
 
 type NavLink = { nameKey: string; href: string; section?: string; route?: string };
 
@@ -91,11 +92,6 @@ export const Navbar = () => {
     }
   };
 
-  const openPalette = () => {
-    // The command palette listens for Ctrl/⌘+K on document
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
-  };
-
   const iconButton = 'grid h-10 w-10 place-items-center rounded-full text-foreground/70 hover:text-foreground hover:bg-foreground/10 transition-colors';
 
   return (
@@ -137,7 +133,7 @@ export const Navbar = () => {
                   <motion.span
                     layoutId="nav-active"
                     className="absolute left-3 right-3 -bottom-0.5 h-0.5 rounded-full bg-primary"
-                    transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    transition={SPRING}
                   />
                 )}
               </>
@@ -156,15 +152,6 @@ export const Navbar = () => {
 
         {/* Desktop controls */}
         <div className="hidden lg:flex items-center gap-1.5">
-          <button
-            type="button"
-            onClick={openPalette}
-            className="hidden xl:inline-flex items-center gap-1.5 h-9 px-2.5 mr-1 rounded-lg border border-border text-xs text-text-secondary hover:text-foreground hover:border-foreground/30 transition-colors"
-            aria-label="Command palette (Ctrl+K)"
-          >
-            <Command className="w-3.5 h-3.5" aria-hidden="true" /> K
-          </button>
-
           <div className="flex items-center bg-foreground/5 p-1 rounded-full border border-border" role="group" aria-label="Language">
             {LANGS.map(({ code, label }) => (
               <button
@@ -226,7 +213,7 @@ export const Navbar = () => {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
+            transition={transition('fast')}
             className="lg:hidden absolute top-full left-0 w-full max-h-[calc(100svh-4rem)] overflow-y-auto bg-background/98 backdrop-blur-2xl border-b border-border shadow-2xl"
           >
             <nav className="flex flex-col px-5 py-3" aria-label="Main">

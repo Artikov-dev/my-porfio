@@ -12,6 +12,7 @@ import { CvDocument } from '@/components/Resume/CvDocument';
 import { buildCvModel } from '@/lib/cvModel';
 import type { CvLanguage } from '@/lib/cv';
 import { GithubIcon, LinkedinIcon, MailIcon, TelegramIcon } from '@/components/ui/SocialIcons';
+import { STAGGER, transition } from '@/lib/motion';
 
 const LANGUAGES = [
   { code: 'en', label: 'English' },
@@ -44,7 +45,7 @@ export const ResumeViewer = () => {
         <motion.aside
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4 }}
+          transition={transition('base')}
           className="lg:sticky lg:top-8 self-start flex flex-col gap-4"
         >
           <Link
@@ -133,7 +134,7 @@ export const ResumeViewer = () => {
         <motion.main
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.1 }}
+          transition={transition('base', STAGGER)}
           className="min-w-0"
         >
           <CvDocument model={model} />

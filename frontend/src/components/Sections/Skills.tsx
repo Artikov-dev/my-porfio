@@ -3,6 +3,9 @@ import { ScrollReveal } from '@/components/ui/ScrollReveal';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
+import { useRef } from 'react';
+import { useInView } from 'framer-motion';
+import { STAGGER } from '@/lib/motion';
 import { TechIcon } from '@/components/ui/TechIcon';
 
 // `percent` is only used to sort skills into three honest tiers — exact percentages
@@ -51,13 +54,60 @@ const TIERS = [
 
 const tierOf = (percent: number) => TIERS.find((tier) => percent >= tier.min)!;
 
-const Dots = ({ filled }: { filled: number }) => (
+// `reveal`: the filled dots pop in one after another (delay = row offset + dot index).
+// Undefined = static (the legend).
+const Dots = ({ filled, reveal, delay = 0 }: { filled: number; reveal?: boolean; delay?: number }) => (
   <span className="flex gap-1" aria-hidden="true">
     {[1, 2, 3].map((i) => (
-      <span key={i} className={cn('h-1.5 w-1.5 rounded-full', i <= filled ? 'bg-primary' : 'bg-foreground/15')} />
+      <span key={i} className="relative h-1.5 w-1.5 rounded-full bg-foreground/15">
+        {i <= filled && (
+          <span
+            className={cn(
+              'absolute inset-0 rounded-full bg-primary transition-transform duration-300 ease-[var(--ease-out)]',
+              reveal === false ? 'scale-0' : 'scale-100'
+            )}
+            style={reveal === undefined ? undefined : { transitionDelay: `${delay + i * 80}ms` }}
+          />
+        )}
+      </span>
     ))}
   </span>
 );
+
+const SkillCard = ({ category, index }: { category: (typeof skillCategories)[number]; index: number }) => {
+  const { t } = useI18n();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-80px 0px' });
+  const Icon = category.icon;
+  return (
+    <ScrollReveal delay={index * STAGGER}>
+      <div ref={ref} className="card h-full p-6 md:p-7 transition-colors hover:border-primary/40">
+        <div className="flex items-center gap-3 mb-6">
+          <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <h3 className="text-lg font-bold text-foreground">{t(category.titleKey)}</h3>
+        </div>
+        <ul className="flex flex-col divide-y divide-border/70">
+          {[...category.skills]
+            .sort((a, b) => b.percent - a.percent)
+            .map((skill, row) => {
+              const tier = tierOf(skill.percent);
+              return (
+                <li key={skill.name} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="flex items-center gap-2.5 font-medium text-foreground/90"><TechIcon name={skill.name} />{skill.name}</span>
+                  <span className="flex items-center gap-2">
+                    <span className="sr-only">{t(tier.key)}</span>
+                    <Dots filled={tier.dots} reveal={inView} delay={300 + index * 120 + row * 90} />
+                  </span>
+                </li>
+              );
+            })}
+        </ul>
+      </div>
+    </ScrollReveal>
+  );
+};
 
 export const SkillsSection = () => {
   const { t } = useI18n();
@@ -81,37 +131,9 @@ export const SkillsSection = () => {
       />
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {skillCategories.map((category, index) => {
-          const Icon = category.icon;
-          return (
-            <ScrollReveal key={category.titleKey} delay={index * 0.1}>
-              <div className="card h-full p-6 md:p-7 transition-colors hover:border-primary/40">
-                <div className="flex items-center gap-3 mb-6">
-                  <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary/10 text-primary">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </span>
-                  <h3 className="text-lg font-bold text-foreground">{t(category.titleKey)}</h3>
-                </div>
-                <ul className="flex flex-col divide-y divide-border/70">
-                  {[...category.skills]
-                    .sort((a, b) => b.percent - a.percent)
-                    .map((skill) => {
-                      const tier = tierOf(skill.percent);
-                      return (
-                        <li key={skill.name} className="flex items-center justify-between py-2.5 text-sm">
-                          <span className="flex items-center gap-2.5 font-medium text-foreground/90"><TechIcon name={skill.name} />{skill.name}</span>
-                          <span className="flex items-center gap-2">
-                            <span className="sr-only">{t(tier.key)}</span>
-                            <Dots filled={tier.dots} />
-                          </span>
-                        </li>
-                      );
-                    })}
-                </ul>
-              </div>
-            </ScrollReveal>
-          );
-        })}
+        {skillCategories.map((category, index) => (
+          <SkillCard key={category.titleKey} category={category} index={index} />
+        ))}
       </div>
     </section>
   );

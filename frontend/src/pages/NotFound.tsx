@@ -4,6 +4,7 @@ import { Home } from 'lucide-react';
 import { buttonClassName } from '@/components/ui/Button';
 import { useI18n } from '@/contexts/I18nContext';
 import { SEO } from '@/components/SEO/SEO';
+import { transition } from '@/lib/motion';
 
 export const NotFound = () => {
   const { t } = useI18n();
@@ -17,7 +18,7 @@ export const NotFound = () => {
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={transition('slow')}
         className="relative z-10 w-full max-w-xl"
       >
         {/* Terminal window */}

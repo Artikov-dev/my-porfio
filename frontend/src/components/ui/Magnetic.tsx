@@ -1,5 +1,6 @@
 import React, { useRef, useState, ReactNode } from 'react';
 import { motion } from 'framer-motion';
+import { SPRING } from '@/lib/motion';
 
 export const Magnetic = ({ children, className = 'inline-block' }: { children: ReactNode; className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,7 +30,7 @@ export const Magnetic = ({ children, className = 'inline-block' }: { children: R
       onMouseMove={handleMouse}
       onMouseLeave={reset}
       animate={{ x, y }}
-      transition={{ type: 'spring', stiffness: 150, damping: 15, mass: 0.1 }}
+      transition={{ ...SPRING, stiffness: 150, damping: 15, mass: 0.1 }}
     >
       {children}
     </motion.div>

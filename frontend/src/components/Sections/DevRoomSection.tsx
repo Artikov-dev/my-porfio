@@ -183,7 +183,7 @@ export const DevRoomSection: React.FC = () => {
     <section id="workspace" className="section max-w-7xl">
       {/* Background Ambient Glow */}
       <div 
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] md:w-[1000px] h-[550px] blur-[160px] rounded-full pointer-events-none opacity-20 transition-colors duration-700 -z-10"
+        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] md:w-[1000px] h-[550px] blur-[160px] rounded-full pointer-events-none opacity-20 transition-colors duration-600 -z-10"
         style={{ backgroundColor: lightingMood === 'matrix' ? '#22c55e' : (lightingMood === 'sunset' ? '#f59e0b' : activeRgb) }}
       />
 

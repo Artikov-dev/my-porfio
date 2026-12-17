@@ -1,6 +1,7 @@
 import React from 'react';
 import { motion, Variants } from 'framer-motion';
 import { twMerge } from 'tailwind-merge';
+import { transition } from '@/lib/motion';
 
 interface TextRevealProps {
   text: string;
@@ -23,23 +24,10 @@ export const TextReveal: React.FC<TextRevealProps> = ({ text, className, delay =
   };
 
   const child: Variants = {
-    visible: {
-      y: 0,
-      transition: {
-        type: 'spring',
-        damping: 12,
-        stiffness: 100,
-      },
-    },
-    hidden: {
-      y: '110%',
-      transition: {
-        type: 'spring',
-        damping: 12,
-        stiffness: 100,
-      },
-    },
+    visible: { y: 0, transition: transition('slow') },
+    hidden: { y: '110%' },
   };
+
 
   // A <span> (not <div>) so it is valid inside the <h1>; real spaces between the words so the
   // heading's text reads "Full Stack" for search engines and screen readers, not "FullStack"

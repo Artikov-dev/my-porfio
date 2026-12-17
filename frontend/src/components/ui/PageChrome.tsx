@@ -52,7 +52,7 @@ export const BackToTop = () => {
       aria-label={t('back_to_top')}
       title={t('back_to_top')}
       tabIndex={shown ? 0 : -1}
-      className={`fixed z-[89] right-4 bottom-40 md:right-6 md:bottom-40 lg:right-8 grid h-11 w-11 md:h-12 md:w-12 place-items-center rounded-full border border-border bg-background/85 backdrop-blur-md text-foreground shadow-lg hover:text-primary hover:border-primary/50 transition-all duration-300 ${
+      className={`fixed z-[89] right-4 bottom-40 md:right-6 md:bottom-24 lg:right-8 grid h-11 w-11 md:h-12 md:w-12 place-items-center rounded-full border border-border bg-background/85 backdrop-blur-md text-foreground shadow-lg hover:text-primary hover:border-primary/50 transition-all duration-300 ${
         shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3 pointer-events-none'
       }`}
     >

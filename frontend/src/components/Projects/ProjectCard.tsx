@@ -1,9 +1,14 @@
 import type React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowUpRight, Code2, ExternalLink } from 'lucide-react';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn, optimizeImage } from '@/lib/utils';
 import { projectText, trackProjectView } from '@/lib/projects';
+import { navigateWithMorph, projectImageVT } from '@/lib/viewTransition';
+
+// Fetch the project page's code as soon as the visitor shows interest, so opening it is instant
+// (and the image morph has the page ready to land on)
+const preloadProjectPage = () => void import('@/pages/ProjectDetail');
 import type { ProjectItem } from '@/lib/mockProjects';
 
 interface ProjectCardProps {
@@ -15,6 +20,7 @@ interface ProjectCardProps {
 // The whole card opens the project page (a stretched link); the demo / code buttons sit above it
 export const ProjectCard = ({ project, featured = false, className }: ProjectCardProps) => {
   const { t, language } = useI18n();
+  const navigate = useNavigate();
   const title = projectText(project, 'title', language);
   const description = projectText(project, 'description', language) || projectText(project, 'content', language);
 
@@ -62,7 +68,20 @@ export const ProjectCard = ({ project, featured = false, className }: ProjectCar
         <h3 className={cn('font-bold text-foreground mb-2.5 leading-snug', featured ? 'text-2xl md:text-3xl' : 'text-xl')}>
           <Link
             to={`/projects/${project.id}`}
-            onClick={() => trackProjectView(project.id)}
+            onClick={(e) => {
+              trackProjectView(project.id);
+              // New-tab / modified clicks keep the browser's normal behaviour
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              // Name the image only now (not permanently), so it doesn't also take part in the
+              // theme switch's view transition
+              const name = projectImageVT(project.id);
+              const img = e.currentTarget.closest('article')?.querySelector('img');
+              if (img) img.style.viewTransitionName = name;
+              if (navigateWithMorph(() => navigate(`/projects/${project.id}`), name)) e.preventDefault();
+            }}
+            onMouseEnter={preloadProjectPage}
+            onFocus={preloadProjectPage}
+            onTouchStart={preloadProjectPage}
             className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-primary focus-visible:after:rounded-2xl"
           >
             {title}

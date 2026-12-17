@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Code2, ExternalLink } from 'lucide-react';
 import { PageWrapper } from '@/components/Layout/PageWrapper';
@@ -11,6 +11,7 @@ import { buttonClassName } from '@/components/ui/Button';
 import { useI18n } from '@/contexts/I18nContext';
 import { useProjects } from '@/hooks/useProjects';
 import { optimizeImage } from '@/lib/utils';
+import { projectImageVT } from '@/lib/viewTransition';
 
 // Reuses the cached project list (same query as the home page), so opening a project is instant
 export const ProjectDetail = () => {
@@ -18,6 +19,12 @@ export const ProjectDetail = () => {
   const { t, language } = useI18n();
   const { projects, isLoading } = useProjects();
   const project = projects.find((p) => String(p.id) === id);
+  // The image keeps its view-transition name only while arriving from a project card
+  const [morphing, setMorphing] = useState(true);
+  useEffect(() => {
+    const timer = setTimeout(() => setMorphing(false), 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
     if (project) trackProjectView(project.id);
@@ -70,7 +77,7 @@ export const ProjectDetail = () => {
           </header>
 
           <div className="relative overflow-hidden rounded-2xl border border-border bg-surface aspect-[16/9] mb-10 md:mb-14">
-            <img src={optimizeImage(project.image_url, 1600)} alt={title} className="absolute inset-0 h-full w-full object-cover" />
+            <img src={optimizeImage(project.image_url, 1600)} alt={title} className="absolute inset-0 h-full w-full object-cover" style={{ viewTransitionName: morphing ? projectImageVT(project.id) : undefined }} />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_280px] gap-10 lg:gap-14">
