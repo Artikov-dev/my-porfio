@@ -71,7 +71,7 @@ export const CV: Record<CvLanguage, CvContent> = {
     skills: [
       { label: 'Frontend', items: 'React, TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Zustand, TanStack Query' },
       { label: 'Backend', items: 'Node.js, Express.js, REST APIs, FastAPI (basic)' },
-      { label: 'Databases', items: 'PostgreSQL, SQL' },
+      { label: 'Databases', items: 'PostgreSQL, MongoDB, SQL' },
       { label: 'Tools', items: 'Git, GitHub, Postman, responsive design' },
     ],
     personal: [
@@ -148,7 +148,7 @@ export const CV: Record<CvLanguage, CvContent> = {
     skills: [
       { label: 'Frontend', items: 'React, TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Zustand, TanStack Query' },
       { label: 'Backend', items: "Node.js, Express.js, REST API, FastAPI (boshlang'ich)" },
-      { label: "Ma'lumotlar bazalari", items: 'PostgreSQL, SQL' },
+      { label: "Ma'lumotlar bazalari", items: 'PostgreSQL, MongoDB, SQL' },
       { label: 'Vositalar', items: 'Git, GitHub, Postman, moslashuvchan dizayn' },
     ],
     personal: [
@@ -225,7 +225,7 @@ export const CV: Record<CvLanguage, CvContent> = {
     skills: [
       { label: 'Frontend', items: 'React, TypeScript, JavaScript (ES6+), HTML5, CSS3, Tailwind CSS, Zustand, TanStack Query' },
       { label: 'Backend', items: 'Node.js, Express.js, REST API, FastAPI (базовый уровень)' },
-      { label: 'Базы данных', items: 'PostgreSQL, SQL' },
+      { label: 'Базы данных', items: 'PostgreSQL, MongoDB, SQL' },
       { label: 'Инструменты', items: 'Git, GitHub, Postman, адаптивная вёрстка' },
     ],
     personal: [

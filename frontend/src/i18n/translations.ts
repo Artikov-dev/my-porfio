@@ -37,7 +37,7 @@ export const translations = {
     
     // About
     about_me: 'About Me',
-    about_p1: 'I am a passionate Full Stack Developer with a strong interest in building modern, responsive, and user-friendly web applications. My primary technologies include HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js, and MongoDB. I enjoy transforming ideas into real-world digital products while continuously learning new technologies and improving my development skills.',
+    about_p1: 'I am a passionate Full Stack Developer with a strong interest in building modern, responsive, and user-friendly web applications. My primary technologies include HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js, PostgreSQL, and MongoDB. I enjoy transforming ideas into real-world digital products while continuously learning new technologies and improving my development skills.',
     about_p2: 'I have experience developing both frontend and backend applications, creating REST APIs, implementing authentication systems, integrating third-party APIs, and designing responsive user interfaces. I focus on writing clean, maintainable, and scalable code while following modern development practices such as Git version control, component-based architecture, and responsive design principles.',
     about_p3: 'My goal is to become a highly skilled software engineer by working on challenging projects, collaborating with talented teams, and continuously expanding my knowledge. I am always eager to learn, solve complex problems, and build applications that provide meaningful value and excellent user experiences.',
     
@@ -261,7 +261,7 @@ export const translations = {
     
     // About
     about_me: 'Men Haqimda',
-    about_p1: 'Men zamonaviy, moslashuvchan va qulay veb-ilovalarni yaratishga qiziqishi baland, o\'z kasbiga ishtiyoqmand Full Stack dasturchiman. Asosiy texnologiyalarim HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js va MongoDB ni o\'z ichiga oladi. Yangi texnologiyalarni doimiy o\'rganish va o\'z mahoratimni oshirish orqali g\'oyalarni haqiqiy raqamli mahsulotlarga aylantirishdan zavq olaman.',
+    about_p1: 'Men zamonaviy, moslashuvchan va qulay veb-ilovalarni yaratishga qiziqishi baland, o\'z kasbiga ishtiyoqmand Full Stack dasturchiman. Asosiy texnologiyalarim HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js, PostgreSQL va MongoDB ni o\'z ichiga oladi. Yangi texnologiyalarni doimiy o\'rganish va o\'z mahoratimni oshirish orqali g\'oyalarni haqiqiy raqamli mahsulotlarga aylantirishdan zavq olaman.',
     about_p2: 'Menda frontend va backend ilovalarini ishlab chiqish, REST API\'lar yaratish, autentifikatsiya tizimlarini joriy etish, uchinchi tomon API\'larini integratsiya qilish va moslashuvchan foydalanuvchi interfeyslarini loyihalash bo\'yicha tajriba mavjud. Men Git versiya nazorati, komponentli arxitektura va moslashuvchan dizayn tamoyillari kabi zamonaviy dasturlash amaliyotlariga rioya qilgan holda, toza, qo\'llab-quvvatlanadigan va kengaytirilishi oson bo\'lgan kod yozishga asosiy e\'tiborni qarataman.',
     about_p3: 'Mening maqsadim — murakkab loyihalarda ishlash, iqtidorli jamoalar bilan hamkorlik qilish va bilimlarimni doimiy ravishda kengaytirish orqali yuqori malakali dasturiy ta\'minot muhandisi bo\'lish. Men har doim o\'rganishga, murakkab muammolarni hal qilishga va foydalanuvchilarga foydali hamda ajoyib tajriba taqdim etadigan ilovalarni qurishga tayyorman.',
     
@@ -485,7 +485,7 @@ export const translations = {
     
     // About
     about_me: 'Обо мне',
-    about_p1: 'Я страстный Full Stack разработчик с сильным интересом к созданию современных, адаптивных и удобных веб-приложений. Мои основные технологии включают HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js и MongoDB. Мне нравится превращать идеи в реальные цифровые продукты, постоянно изучая новые технологии и совершенствуя свои навыки разработки.',
+    about_p1: 'Я страстный Full Stack разработчик с сильным интересом к созданию современных, адаптивных и удобных веб-приложений. Мои основные технологии включают HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Node.js, Express.js, PostgreSQL и MongoDB. Мне нравится превращать идеи в реальные цифровые продукты, постоянно изучая новые технологии и совершенствуя свои навыки разработки.',
     about_p2: 'У меня есть опыт разработки как frontend, так и backend приложений, создания REST API, внедрения систем аутентификации, интеграции сторонних API и проектирования адаптивных пользовательских интерфейсов. Я сосредотачиваюсь на написании чистого, поддерживаемого и масштабируемого кода, следуя современным практикам разработки, таким как контроль версий Git, компонентная архитектура и принципы адаптивного дизайна.',
     about_p3: 'Моя цель — стать высококвалифицированным инженером-программистом, работая над сложными проектами, сотрудничая с талантливыми командами и постоянно расширяя свои знания. Я всегда стремлюсь учиться, решать сложные проблемы и создавать приложения, которые приносят реальную пользу и обеспечивают отличный пользовательский опыт.',
     

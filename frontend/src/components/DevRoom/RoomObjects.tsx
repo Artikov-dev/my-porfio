@@ -907,7 +907,7 @@ export const RoomObjects: React.FC<RoomObjectsProps> = ({
           anchorX="center"
           anchorY="middle"
         >
-          CERTIFICATE OF EXCELLENCE
+          PDP UNIVERSITY
         </Text>
         <Text
           position={[0, 0.06, 0.025]}
@@ -916,7 +916,7 @@ export const RoomObjects: React.FC<RoomObjectsProps> = ({
           anchorX="center"
           anchorY="middle"
         >
-          Senior Full Stack Engineer
+          Full Stack Web Development
         </Text>
         <Text
           position={[0, -0.1, 0.025]}
@@ -925,7 +925,7 @@ export const RoomObjects: React.FC<RoomObjectsProps> = ({
           anchorX="center"
           anchorY="middle"
         >
-          Cloud Systems & AI Architecture • 2026
+          Software Development • 2024 —
         </Text>
         <mesh position={[0.42, -0.28, 0.026]}>
           <cylinderGeometry args={[0.12, 0.12, 0.01, 24]} />

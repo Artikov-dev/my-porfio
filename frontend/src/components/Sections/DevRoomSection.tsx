@@ -28,7 +28,6 @@ import {
   Lightbulb,
   Heart
 } from 'lucide-react';
-import toast from 'react-hot-toast';
 import { isTypingTarget } from '@/lib/utils';
 
 const NAVIGATION_KEYS = new Set([
@@ -130,138 +129,48 @@ export const DevRoomSection: React.FC = () => {
     if (soundEnabled) playCyberSwitch();
     const next = (rgbIndex + 1) % RGB_PALETTE.length;
     setRgbIndex(next);
-    toast.success(`360° RGB Desk Theme: ${RGB_PALETTE[next].name}`, {
-      icon: '🌈',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: `1px solid ${RGB_PALETTE[next].color}`,
-      },
-    });
   };
 
   const handleCoffeeSip = () => {
     if (soundEnabled) playSip();
-    toast.success('Fresh Espresso Sip! Focus +100% ☕', {
-      icon: '☕',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #f59e0b',
-      },
-    });
   };
 
   const handleMonitorSwitch = () => {
     if (soundEnabled) playCyberSwitch();
     const nextMode = (monitorMode + 1) % MONITOR_MODES.length;
     setMonitorMode(nextMode);
-    toast(`Switched Display: ${MONITOR_MODES[nextMode].name}`, {
-      icon: '🖥️',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #38bdf8',
-      },
-    });
   };
 
   const handleHologramClick = () => {
     if (soundEnabled) playCyberSwitch();
     const nextHolo = (hologramIndex + 1) % HOLOGRAM_NAMES.length;
     setHologramIndex(nextHolo);
-    toast.success(`Hologram: ${HOLOGRAM_NAMES[nextHolo].name} 🛸`, {
-      icon: '✨',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: `1px solid ${HOLOGRAM_NAMES[nextHolo].color}`,
-      },
-    });
   };
 
   const handleLampToggle = () => {
     if (soundEnabled) playMechanicalClick();
     setLampOn(prev => !prev);
-    toast(!lampOn ? '💡 ScreenBar Lamp: ON (Eye-Care Glow)' : '💡 ScreenBar Lamp: OFF', {
-      icon: '💡',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #eab308',
-      },
-    });
   };
 
   const handleCatClick = () => {
     if (soundEnabled) playWhoosh();
-    toast.success('😸 Cyber Kitty: Purr... (Focus Aura +100%) 🐾', {
-      icon: '🐱',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #f472b6',
-      },
-    });
   };
 
   const handleKeyboardClick = () => {
     if (soundEnabled) playMechanicalClick();
     setKeyboardFlashTrigger(Date.now());
-    toast('Custom 75% Mechanical Click ⌨️ (Type any key on your keyboard!)', {
-      icon: '⌨️',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: `1px solid ${activeRgb}`,
-      },
-    });
   };
 
   const handleChairClick = () => {
     if (soundEnabled) playWhoosh();
-    toast('Ergonomic Chair 360° Swivel 🪑', {
-      icon: '✨',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #6366f1',
-      },
-    });
   };
 
   const handleNeonClick = () => {
     if (soundEnabled) playGlitch();
-    toast('Cyber Neon Glitch Toggled ⚡', {
-      icon: '💡',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: `1px solid ${activeRgb}`,
-      },
-    });
   };
 
   const handlePhoneClick = () => {
     if (soundEnabled) playNotification();
-    toast.success('Telegram: "Client inquiry for High-Scale Web Architecture!" 💬', {
-      icon: '📱',
-      style: {
-        borderRadius: '12px',
-        background: '#0a0f1d',
-        color: '#fff',
-        border: '1px solid #38bdf8',
-      },
-    });
   };
 
   const switchCamera = (preset: CameraPreset) => {
@@ -513,7 +422,6 @@ export const DevRoomSection: React.FC = () => {
               <button
                 onClick={() => {
                   setSoundEnabled(!soundEnabled);
-                  toast(soundEnabled ? 'Dev Room Audio Muted 🔇' : 'Dev Room Audio Active 🔊');
                 }}
                 onMouseEnter={playHover}
                 className={`p-2 rounded-2xl glass border border-white/10 backdrop-blur-xl shadow-lg transition-all ${

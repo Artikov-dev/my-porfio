@@ -6,6 +6,7 @@ import { SnakeGame } from './SnakeGame';
 import { isTypingTarget } from '@/lib/utils';
 import { getResume } from '@/lib/resume';
 import { EXPERIENCE, formatPeriod } from '@/lib/experience';
+import { CV, type CvLanguage } from '@/lib/cv';
 import { useI18n } from '@/contexts/I18nContext';
 
 interface CommandOutput {
@@ -109,10 +110,10 @@ export const TerminalOverlay = () => {
                 <span className="text-green-500">#</span> SKILLS
               </h2>
               <div className="pl-4 text-green-400/90 text-xs grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <p><span className="text-white font-bold">Languages:</span> TypeScript, JavaScript</p>
-                <p><span className="text-white font-bold">Frontend:</span> React, Next.js, TailwindCSS</p>
-                <p><span className="text-white font-bold">Backend:</span> Node.js, Express, NestJS</p>
-                <p><span className="text-white font-bold">Tools/DB:</span> Git, PostgreSQL, MongoDB, Redis</p>
+                {/* Same list as the CV (lib/cv.ts), so the terminal can't claim something the CV doesn't */}
+                {(CV[language as CvLanguage] ?? CV.en).skills.map((group) => (
+                  <p key={group.label}><span className="text-white font-bold">{group.label}:</span> {group.items}</p>
+                ))}
               </div>
             </div>
       
